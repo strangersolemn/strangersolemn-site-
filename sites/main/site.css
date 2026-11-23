@@ -207,9 +207,11 @@ button { font: inherit; color: inherit; }
 .pick b { font-size: 16px; line-height: 1.2; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick .sub { font-size: 13px; color: var(--dim); }
 .pick .btn { justify-content: center; margin-top: 6px; padding: 10px 8px; }
-.floors { margin-top: 10px; border-top: 1px solid var(--line); }
-.floors summary { cursor: pointer; padding: 12px 0; text-align: center; color: var(--ink); }
-.floors h3 { margin: 10px 0 2px; }
+#floors h3 { margin: 14px 0 2px; }
+.collect > h2.label { margin-top: 32px; }
+.collect-head .back { display: inline-block; margin-bottom: 18px; color: var(--ink); }
+.collect-head h1 { font-size: 30px; }
+.socials .collect-link { color: var(--accent); }
 .floor { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 15px; }
 .floor b { white-space: nowrap; color: var(--accent); }
 .sale-all { margin-top: 14px; }
