@@ -76,3 +76,15 @@ const fmtDate = (iso, withTime) => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) document.querySelectorAll('[data-moving] video').forEach((v) => v.play().catch(() => {}));
 });
+
+// What's for sale right now (ord.net for Bitcoin, OpenSea for Ethereum), from the site's own /api/collect.
+// One request per page view; Vercel caches it for 5 minutes. Resolves to null if it can't be reached.
+let saleReq;
+function forSale() {
+  return (saleReq ||= fetch(`${SITE_ROOT}api/collect`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+}
+const price = (p, unit) => `${Number(Number(p).toPrecision(3))} ${unit === 'WETH' ? 'WETH' : unit || ''}`.trim();
+// a listing as a site "piece" row, for listings the site's own data doesn't have a picture for
+const listingPiece = (l, chain) => chain === 'btc'
+  ? [l.token, l.name, '', '', null, 'html', `https://ordinals.com/preview/${l.token}`, '']
+  : [l.token, l.name || `#${l.token}`, l.image || '', l.image || '', null, l.image ? 'still' : 'html', '', l.contract || ''];

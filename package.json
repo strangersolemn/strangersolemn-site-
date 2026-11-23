@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "description": "strangersolemn.art — static site; these dependencies are only for the serverless functions in api/",
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
+    "@scure/btc-signer": "2.0.1"
+  }
+}

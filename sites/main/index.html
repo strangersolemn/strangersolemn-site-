@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body>
 <main class="tree">
@@ -26,6 +26,16 @@
       <a href="https://discord.gg/3cAwmXFF7u" target="_blank" rel="noopener">Discord</a>
     </nav>
   </header>
+
+  <!-- "I want a piece of Solemn — what can I buy?" Filled from /api/collect; stays hidden if prices can't load. -->
+  <section class="tree-sec collect" id="collect" hidden>
+    <h2 class="label">Own a piece · cheapest right now</h2>
+    <div class="picks" id="picks"></div>
+    <details class="floors">
+      <summary class="label">Lowest price in every collection</summary>
+      <div id="floors"></div>
+    </details>
+  </section>
 
   <div class="view" role="group" aria-label="Order the work">
     <button class="chip" type="button" data-view="chain" aria-pressed="true">By chain</button>
@@ -47,7 +57,7 @@
 <footer class="foot tree-foot label">© Solemn · strangersolemn.art</footer>
 
 <script src="data/index.js"></script>
-<script src="common.js?v=3"></script>
-<script src="home.js?v=3"></script>
+<script src="common.js?v=4"></script>
+<script src="home.js?v=4"></script>
 </body>
 </html>

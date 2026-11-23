@@ -86,15 +86,17 @@
   }
 
   // ---------- grid of pieces ----------
-  function tile(list, i, price) {
+  // href: a for-sale tile goes straight to the listing instead of opening the viewer
+  function tile(list, i, price, href) {
     const p = list[i];
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tile';
+    const b = document.createElement(href ? 'a' : 'button');
+    if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener'; } else b.type = 'button';
+    b.className = 'tile';
     b.innerHTML = `<div class="pic"></div><div class="cap"><span>${esc(p[1] || '#' + p[0])}</span>${price ? `<span class="price">${price}</span>` : ''}</div>`;
     const pic = b.querySelector('.pic');
     if (p[4] || !/html/.test(p[5])) fillArt(pic, p[2], p[4], p[1]);
     else liveFrame(pic, p[6] || p[3]);
-    b.addEventListener('click', () => openViewer(list, i));
+    if (!href) b.addEventListener('click', () => openViewer(list, i));
     return b;
   }
   // live code pieces with no recorded loop: an iframe, only loaded near the screen
@@ -152,29 +154,32 @@
   const linksBox = (why) => `<div class="empty"><p>${why}</p><div class="actions" style="margin:0">` +
     links.filter(market).map((u) => `<a class="btn buy" href="${esc(u)}" target="_blank" rel="noopener">Collect on ${esc(market(u))} ↗</a>`).join('') + '</div></div>';
 
-  if (C.chain === 'tezos') {
-    try {
-      const contracts = [...new Set(C.pieces.map(contractOf).filter(Boolean))];
-      const ids = C.pieces.map((p) => String(p[0]));
-      const q = `{ listing_active(where:{fa_contract:{_in:${JSON.stringify(contracts)}}, token:{token_id:{_in:${JSON.stringify(ids)}}}}, order_by:{price_xtz:asc}, limit:500){ price_xtz amount_left token{ token_id fa_contract } } }`;
-      const r = await (await fetch('https://data.objkt.com/v3/graphql', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query: q }) })).json();
-      const best = new Map();
-      for (const l of r.data?.listing_active || []) {
-        const k = `${l.token.fa_contract}:${l.token.token_id}`;
-        if (!best.has(k)) best.set(k, l.price_xtz / 1e6);
-      }
-      const forSale = C.pieces.map((p, i) => [i, best.get(`${contractOf(p)}:${p[0]}`)]).filter(([, v]) => v !== undefined).sort((a, b) => a[1] - b[1]);
-      $('saleCount').textContent = forSale.length;
-      $('buyNote').textContent = forSale.length ? `live from objkt · cheapest first` : 'live from objkt';
-      if (forSale.length) {
-        const g = document.createElement('div'); g.className = 'grid';
-        forSale.forEach(([i, price]) => g.appendChild(tile(C.pieces, i, `${price} ꜩ`)));
-        listings.appendChild(g);
-      } else listings.innerHTML = linksBox('Nothing listed right now. Every piece is held.');
-    } catch { listings.innerHTML = linksBox('Couldn\'t reach objkt just now.'); $('saleCount').textContent = '—'; }
-  } else {
-    $('saleCount').textContent = '—';
-    listings.innerHTML = linksBox(`Live ${chain} listings, with buying right on this page, are being connected next. For now, collect here:`);
+  // Bitcoin (ord.net) and Ethereum (OpenSea): live, cheapest first. Tezos is out — links only.
+  const KEY = { ordinals: 'btc', ethereum: 'eth' }[C.chain];
+  $('saleCount').textContent = '—';
+  if (!KEY) listings.innerHTML = linksBox('Collect here:');
+  else {
+    $('buyNote').textContent = 'checking…';
+    const d = await forSale();
+    const col = d?.[KEY]?.status === 'ok' ? d[KEY].collections.find((x) => x.id === C.id) : null;
+    $('buyNote').textContent = '';
+    if (!col) listings.innerHTML = linksBox(`Live ${chain} prices aren't connected for this one yet. Collect here:`);
+    else if (!col.listings.length) { $('saleCount').textContent = 0; listings.innerHTML = linksBox('Nothing listed right now. Every piece is held.'); }
+    else {
+      $('saleCount').textContent = num(col.listed ?? col.listings.length);
+      $('buyNote').textContent = `live from ${col.market} · cheapest first`;
+      const g = document.createElement('div'); g.className = 'grid';
+      const rows = col.listings.map((l) => {
+        const i = C.pieces.findIndex((p) => p[0] && String(p[0]) === l.token && (!l.contract || !p[7] || p[7].toLowerCase() === l.contract));
+        return i >= 0 ? [C.pieces, i, l] : [[listingPiece(l, KEY)], 0, l];
+      });
+      rows.forEach(([list, i, l]) => g.appendChild(tile(list, i, price(l.price, l.unit), l.url)));
+      listings.appendChild(g);
+      const all = document.createElement('a');
+      all.className = 'btn sale-all'; all.href = col.url; all.target = '_blank'; all.rel = 'noopener';
+      all.textContent = col.listed ? `All ${num(col.listed)} listed on ${col.market} ↗` : `Everything listed on ${col.market} ↗`;
+      listings.appendChild(all);
+    }
   }
 
   // ---------- pager: previous / next on the timeline ----------

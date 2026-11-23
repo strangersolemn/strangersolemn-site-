@@ -69,6 +69,7 @@ function summary(c, j) {
 
 fs.mkdirSync(OUT, { recursive: true });
 const timeline = [];
+const markets = [];
 for (const c of manifest) {
   const j = read(`collections/${c.id}.json`);
   const s = summary(c, j);
@@ -83,9 +84,20 @@ for (const c of manifest) {
     });
   }
   fs.writeFileSync(path.join(OUT, `${c.id}.json`), JSON.stringify(page));
+  // where each collection is bought: ord.net slug (Bitcoin), OpenSea slug/contract (Ethereum). Tezos is out.
+  const urls = Object.values(s.links || {});
+  const slugIn = (host) => urls.map((u) => (u.match(new RegExp(`${host}/collection/([^/?#]+)`)) || [])[1]).filter(Boolean);
+  if (c.chain === 'ordinals') { const [slug] = slugIn('ord\\.net'); if (slug) markets.push({ id: c.id, title: c.title, chain: 'btc', slug }); }
+  if (c.chain === 'ethereum') {
+    const own = slugIn('opensea\\.io').filter((sl) => !FAMILY[c.id] || !urls.some((u) => u.endsWith(sl) && FAMILY[c.id].some((f) => (read(`collections/${f}.json`).marketplaces || {}).opensea === u)));
+    markets.push({ id: c.id, title: c.title, chain: 'eth', slug: own.find((x) => x.endsWith('v2')) || own[0] || '', contract: s.contract, parent: CHILD.has(c.id) ? Object.keys(FAMILY).find((k) => FAMILY[k].includes(c.id)) : undefined });
+  }
   if (!CHILD.has(c.id)) timeline.push({ ...s, family: (FAMILY[c.id] || []).length });
 }
 timeline.sort((a, b) => b.year - a.year);
+fs.mkdirSync(path.join(ROOT, 'api'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'api/_markets.mjs'),
+  `// built by sites/main/build-data.mjs — which marketplace slug each collection sells under\nexport default ${JSON.stringify(markets, null, 1)};\n`);
 fs.writeFileSync(path.join(OUT, 'index.js'),
   `// built by build-data.mjs from collections/manifest.json — snapshot ${snap.updated}\n` +
   `window.WORKS = ${JSON.stringify(timeline)};\nwindow.TOTALS = ${JSON.stringify(snap.totals)};\n`);
