@@ -1,5 +1,5 @@
 // Records the Strange Labs intro to an mp4: frames from the page's render(t), sound rendered offline by the page's own music().
-//   node scripts/labs-intro-record.mjs "<out.mp4>" [width height]
+//   node scripts/labs-intro-record.mjs "<out.mp4>" [width height]      SND=bell or SND=runner in front picks another sound
 // Needs the `strange-labs` preview server on :8964 (serves sites/strange-labs), Playwright (borrowed from
 // ~/Projects/solemns-studio) and ffmpeg.
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/Users/strangersolemn/Projects/solemns-studio/')('playwright');
-const FPS = 30, OUT = process.argv[2], W = +process.argv[3] || 1920, H = +process.argv[4] || 1080, URL = 'http://localhost:8964/intro/';
+const FPS = 30, OUT = process.argv[2], W = +process.argv[3] || 1920, H = +process.argv[4] || 1080, URL = 'http://localhost:8964/intro/', SND = process.env.SND ? '&snd=' + process.env.SND : '';
 if (!OUT) { console.error('give the output file'); process.exit(1); }
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'labs-intro-')), wav = path.join(tmp, 'intro.wav');
 const browser = await chromium.launch({ args: ['--ignore-gpu-blocklist', '--enable-gpu', '--use-angle=metal'] });
@@ -16,7 +16,7 @@ const page = await (await browser.newContext({ viewport: { width: W, height: H }
 page.on('pageerror', (e) => console.error('page error:', e.message));
 
 // 1. sound
-await page.goto(URL + '?rec=' + Date.now(), { waitUntil: 'load' });
+await page.goto(URL + '?rec=' + Date.now() + SND, { waitUntil: 'load' });
 await page.waitForFunction(() => window.render, null, { timeout: 60000 });
 const pcm = await page.evaluate(async () => {
   let ctx; const SR = 48000;
@@ -35,7 +35,7 @@ fs.writeFileSync(wav, Buffer.concat([hdr, raw]));
 console.log('sound', pcm.len.toFixed(2), 's');
 
 // 2. pictures
-await page.goto(URL + '?t=0&rec=' + Date.now(), { waitUntil: 'load' });
+await page.goto(URL + '?t=0&rec=' + Date.now() + SND, { waitUntil: 'load' });
 await page.waitForFunction(() => window.render, null, { timeout: 60000 });
 const N = Math.ceil(pcm.len * FPS) + 8;   // a few black frames at the end
 const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-i', wav,

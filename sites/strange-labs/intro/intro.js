@@ -202,37 +202,75 @@ function render(t) {
   }
 }
 
-// ---------- sound: a sting made from Blockrunner's sounds ----------
-// The four sounds (kick, snare, hat, the falling bass) are taken as they are from the artwork's code, at its 174 bpm.
-// The pattern is new, written for this cut: hats rising while the coins gather, a kick into each world over the long bass
-// note, a snare roll into the low hit on the wall, silence through the zoom out, then the long note again under the logo
-// and a last soft kick as it switches off.
-var actx = null, aT0 = 0, sound = false;
+// ---------- sound: a sting made from three of his block clocks on Bitcoin ----------
+// Each sound is taken as it is from the artwork's own code: Clock Watch's tick and the three rising notes of its new-block
+// chime (800, 1000, 1200 Hz), Inertia's glitch burst, and The Solemn Stranger's bell with its echoes and reverb.
+// The pattern is written for this cut: the chime climbs as the coins gather and its top note lands on the coin, a tick lands
+// with every picture (each 8th note, right after the black frame) and louder into each world, the glitch runs over the wall
+// and the zoom out, and the bell rings on the logo and dies as it switches off.
+// ?snd=bell is the quiet one (bell through the coin, soft ticks, bell on the logo). ?snd=runner is the Blockrunner pattern.
+var actx = null, aT0 = 0, sound = false, VOL = 1.15, GLV = 0.85, BLV = 2;   // levels, set by measuring
 function music() {
   var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   if (actx) { try { actx.close(); } catch (e) {} }
   actx = new AC(); var out = actx.createGain(); out.connect(actx.destination); aT0 = actx.currentTime + 0.12;
-  out.gain.setValueAtTime(0.58, aT0); out.gain.setValueAtTime(0.58, aT0 + T_OFF + 0.05); out.gain.linearRampToValueAtTime(0.0001, aT0 + T_END - 0.05);
-  function noise(len) { var b = actx.createBuffer(1, Math.floor(actx.sampleRate * len), actx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
-  var snareBuf = noise(0.1), hatBuf = noise(0.05);
-  function kick(t, v) { var o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(0.01, t + 0.3); g.gain.setValueAtTime(v || 1, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.3); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.3); }
-  function snare(t) { var s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = snareBuf; f.type = 'bandpass'; f.frequency.value = 1200; g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.15); s.connect(f); f.connect(g); g.connect(out); s.start(t); }
-  function hat(t, vol) { var s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = hatBuf; f.type = 'highpass'; f.frequency.value = 8000; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.03); s.connect(f); f.connect(g); g.connect(out); s.start(t); }
-  function bass(t, fr) { var o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * 0.8, t + 2.0); f.type = 'lowpass'; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(40, t + 2.5); f.Q.value = 8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.6, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + 2.5); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + 2.5); }
+  var kit = q.get('snd') || 'clocks', vol = kit === 'runner' ? 0.58 : VOL;
+  out.gain.setValueAtTime(vol, aT0); out.gain.setValueAtTime(vol, aT0 + T_OFF + 0.05); out.gain.linearRampToValueAtTime(0.0001, aT0 + T_END - 0.05);
   var i, n = NW * HOP, t;
-  for (i = -6; i < 0; i++) hat(aT0 + T_IN + i * STEP, 0.04 + (i + 6) * 0.02);            // the coins gather
-  bass(aT0 + T_IN, 55);                                                                  // through the coin
-  for (i = 0; i < n; i++) {
-    t = aT0 + T_IN + i * STEP;
-    if (i % HOP === 0) kick(t);                                                          // into each world
-    if (i % HOP === 3 && i < n - HOP) snare(t);
-    if (i >= n - 4) snare(t);                                                            // the roll into the wall
-    hat(t, i % 2 === 0 ? 0.1 : 0.05);
+  if (kit === 'runner') { runner(); return true; }
+  var seed = 7, imp = null; function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }   // the same burst every time
+  function tick(t, fr, v) {   // Clock Watch
+    var o = actx.createOscillator(), g = actx.createGain(), d = actx.createDelay(), e = actx.createGain(); o.type = 'sine'; o.frequency.value = fr;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.4 * v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.01 * v, t + 0.2);
+    d.delayTime.value = 0.1; e.gain.value = 0.2; o.connect(g); g.connect(out); g.connect(d); d.connect(e); e.connect(out); o.start(t); o.stop(t + 0.3);
   }
-  bass(aT0 + T_HOLD, 32.7); kick(aT0 + T_HOLD);                                          // the wall
-  bass(aT0 + T_LOGO, 55); kick(aT0 + T_LOGO);                                            // the logo
-  kick(aT0 + T_OFF, 0.5);                                                                // it switches off
+  function glitch(t, len, v) {   // Inertia: four oscillators, new random pitch and level every 30 ms
+    [['sawtooth', 100, 0.2, 0.3, 80, 200], ['square', 200, 0.15, 0.25, 150, 300], ['triangle', 400, 0.1, 0.2, 300, 400], ['sine', 800, 0.08, 0.15, 600, 600]].forEach(function (k) {
+      var o = actx.createOscillator(), g = actx.createGain(); o.type = k[0]; o.frequency.setValueAtTime(k[1], t); g.gain.setValueAtTime(k[2] * v, t);
+      for (var s = 0.03; s < len; s += 0.03) { g.gain.setValueAtTime(rnd() * k[3] * v, t + s); o.frequency.setValueAtTime(k[4] + rnd() * k[5], t + s); }
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + len);
+    });
+  }
+  function bell(t, v) {   // The Solemn Stranger: a falling sine, three echoes, a noise reverb
+    var o = actx.createOscillator(), g = actx.createGain(), cv = actx.createConvolver(), rg = actx.createGain(), sr = actx.sampleRate, c, j, d;
+    if (!imp) { imp = actx.createBuffer(2, 2 * sr, sr); for (c = 0; c < 2; c++) { d = imp.getChannelData(c); for (j = 0; j < d.length; j++) d[j] = (rnd() * 2 - 1) * Math.pow(0.9992, j * 44100 / sr); } }
+    o.type = 'sine'; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(830, t + 0.3);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3 * v, t + 0.01); g.gain.linearRampToValueAtTime(0, t + 0.3);
+    [[0.2, 0.4], [0.4, 0.25], [0.6, 0.1]].forEach(function (e) { var dl = actx.createDelay(), fb = actx.createGain(), og = actx.createGain(); dl.delayTime.value = e[0]; fb.gain.value = e[1]; og.gain.value = 0.3; g.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(og); og.connect(out); });
+    cv.buffer = imp; rg.gain.value = 0.5; o.connect(g); g.connect(out); g.connect(cv); cv.connect(rg); rg.connect(out); o.start(t); o.stop(t + 2.5);
+  }
+  if (kit === 'bell') {
+    bell(aT0 + T_IN, 1.2);                                                               // through the coin
+    for (i = 2; i < n; i += 2) tick(aT0 + T_IN + i * STEP, 1000, 0.3);                   // a soft tick with every picture
+  } else {
+    tick(aT0 + T_IN - 4 * STEP, 800, 0.5); tick(aT0 + T_IN - 2 * STEP, 1000, 0.7);       // the coins gather: the chime climbs
+    tick(aT0 + T_IN, 1200, 1);                                                           // through the coin: its top note
+    for (i = 2; i < n; i += 2) tick(aT0 + T_IN + i * STEP, i % HOP ? 1000 : 800, i % HOP ? 0.45 : 1);   // every picture, louder into each world
+    tick(aT0 + T_IN + (n - 3) * STEP, 1200, 0.6); tick(aT0 + T_IN + (n - 1) * STEP, 1200, 0.8);          // the run into the wall
+    glitch(aT0 + T_HOLD, T_LOGO - T_HOLD, GLV);                                          // the wall and the zoom out
+  }
+  bell(aT0 + T_LOGO, BLV);                                                               // the logo
   return true;
+  function runner() {
+    function noise(len) { var b = actx.createBuffer(1, Math.floor(actx.sampleRate * len), actx.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+    var snareBuf = noise(0.1), hatBuf = noise(0.05);
+    function kick(t, v) { var o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(0.01, t + 0.3); g.gain.setValueAtTime(v || 1, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.3); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.3); }
+    function snare(t) { var s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = snareBuf; f.type = 'bandpass'; f.frequency.value = 1200; g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.15); s.connect(f); f.connect(g); g.connect(out); s.start(t); }
+    function hat(t, vol) { var s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(); s.buffer = hatBuf; f.type = 'highpass'; f.frequency.value = 8000; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.01, t + 0.03); s.connect(f); f.connect(g); g.connect(out); s.start(t); }
+    function bass(t, fr) { var o = actx.createOscillator(), g = actx.createGain(), f = actx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(fr, t); o.frequency.exponentialRampToValueAtTime(fr * 0.8, t + 2.0); f.type = 'lowpass'; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(40, t + 2.5); f.Q.value = 8; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.6, t + 0.05); g.gain.exponentialRampToValueAtTime(0.001, t + 2.5); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + 2.5); }
+    for (i = -6; i < 0; i++) hat(aT0 + T_IN + i * STEP, 0.04 + (i + 6) * 0.02);            // the coins gather
+    bass(aT0 + T_IN, 55);                                                                  // through the coin
+    for (i = 0; i < n; i++) {
+      t = aT0 + T_IN + i * STEP;
+      if (i % HOP === 0) kick(t);                                                          // into each world
+      if (i % HOP === 3 && i < n - HOP) snare(t);
+      if (i >= n - 4) snare(t);                                                            // the roll into the wall
+      hat(t, i % 2 === 0 ? 0.1 : 0.05);
+    }
+    bass(aT0 + T_HOLD, 32.7); kick(aT0 + T_HOLD);                                          // the wall
+    bass(aT0 + T_LOGO, 55); kick(aT0 + T_LOGO);                                            // the logo
+    kick(aT0 + T_OFF, 0.5);                                                                // it switches off
+  }
 }
 
 // ---------- loading and playing ----------
