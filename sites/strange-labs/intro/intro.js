@@ -209,9 +209,10 @@ function render(t) {
 // Tempo (123), the bassline's notes, the drum pattern and every volume are Mr 303's. Its bass synth is Tone.js's MonoSynth;
 // here it is rebuilt with plain WebAudio from the same settings (saw, the 200 Hz filter, the envelope, the second filter at
 // the end of its 16-bar sweep, distortion 0.3), so it is close to the piece, not a recording of it.
-// The cut: the last beat of a bar while the coins gather, one full bar through the five worlds (a kick into each), then
-// Mr 303's last bar: the bass stops on its ninth note as the zoom out starts, and the ACID hit and four claps land on the logo.
-var actx = null, aT0 = 0, sound = false, VOL = 1.15, SND = {}, SNDF = { kick: 'kick.wav', clap: 'clap.wav', hat: 'hat.mp3', acid: 'acid.mp3' };
+// The cut (his note: "maybe just the last 7 notes"): quiet through the first four worlds, then only the seven bass notes of
+// Mr 303's last bar, from the fifth world to the wall. The seventh is the start of the zoom out, and the ACID hit and four
+// claps land on the logo. ?snd=drums adds Mr 303's drums from the coin onwards (a kick into each world).
+var actx = null, aT0 = 0, sound = false, VOL = 0.95, SND = {}, SNDF = { kick: 'kick.wav', clap: 'clap.wav', hat: 'hat.mp3', acid: 'acid.mp3' };
 function loadSounds() {   // decoded once, before Play, so the whole sting can be scheduled in one go
   var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC) return Promise.resolve();
   var oc = new OC(1, 1, 44100);
@@ -222,7 +223,7 @@ function loadSounds() {   // decoded once, before Play, so the whole sting can b
 function music() {
   var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   if (actx) { try { actx.close(); } catch (e) {} }
-  actx = new AC(); var out = actx.createGain(); out.gain.value = VOL; out.connect(actx.destination); aT0 = actx.currentTime + 0.12;
+  actx = new AC(); var out = actx.createGain(), drums = q.get('snd') === 'drums'; out.gain.value = drums ? VOL : VOL * 1.6; out.connect(actx.destination);   // the notes alone can sit louder aT0 = actx.currentTime + 0.12;
   var z = aT0 + T_IN, n, i;   // z: the coin. n counts 16ths from there: bar one is 0..15, Mr 303's last bar is 16..31
   function hit(name, t, db) { if (!SND[name]) return; var s = actx.createBufferSource(), g = actx.createGain(); s.buffer = SND[name]; g.gain.value = Math.pow(10, db / 20); s.connect(g); g.connect(out); s.start(t); }
   // the bassline
@@ -231,7 +232,7 @@ function music() {
   osc.type = 'sawtooth'; f1.type = 'lowpass'; f1.Q.value = 1; f1.frequency.value = 210; vol.gain.value = Math.pow(10, -10 / 20); f2.type = 'lowpass';
   var curve = new Float32Array(1024), x; for (i = 0; i < 1024; i++) { x = i / 1023 * 2 - 1; curve[i] = Math.abs(x) < 0.001 ? 0 : (33 * x * 20 * Math.PI / 180) / (Math.PI + 30 * Math.abs(x)); } ws.curve = curve;   // Tone's Distortion(0.3)
   osc.connect(f1); f1.connect(amp); amp.connect(vol); vol.connect(f2); f2.connect(ws); ws.connect(out);
-  var notes = [], t, pr; for (n = -4; n <= 24; n++) if (PAT[(n + 16) % 16]) notes.push(n);
+  var notes = [], t, pr; for (n = 16; n <= 24; n++) if (PAT[(n + 16) % 16]) notes.push(n);   // the last seven
   notes.forEach(function (n) { t = z + n * STEP; pr = n < 16 ? 14 / 15 : 1; osc.frequency.setValueAtTime(HZ[PAT[(n + 16) % 16]], t); f2.frequency.setValueAtTime(200 + pr * 400 + Math.sin((n + 4) * STEP * 0.5) * 50, t); f2.Q.setValueAtTime(2 + pr * 2.25, t); });
   // its envelope (attack 0.01, decay 0.4 to 0.3, release 0.4, each note a 16th at 0.8), worked out every millisecond
   var len = 29 * STEP + 0.6, N = Math.ceil(len * 1000), env = new Float32Array(N), v = 0, v0 = 0, on = -1, k = 0, e, step = 1 - Math.exp(-0.001 / (Math.log(1.4) / Math.log(200)));
@@ -242,10 +243,12 @@ function music() {
   }
   amp.gain.setValueAtTime(0, aT0); amp.gain.setValueCurveAtTime(env, z - 4 * STEP, len); osc.start(z - 4 * STEP); osc.stop(z - 4 * STEP + len);
   // the drums, at Mr 303's volumes
-  for (n = -2; n < 32; n += 4) hit('hat', z + n * STEP, -12);                             // off every beat
-  for (n = 0; n <= 24; n += 4) hit('kick', z + n * STEP, -5);                            // into each world, the wall, the zoom out
-  hit('kick', z + 2 * STEP, -5);                                                         // the extra kick that opens his track
-  hit('clap', z + 4 * STEP, -8); hit('clap', z + 12 * STEP, -8); hit('clap', z + 20 * STEP, -8);   // the last of these is on the wall
+  if (drums) {
+    for (n = -2; n < 32; n += 4) hit('hat', z + n * STEP, -12);                           // off every beat
+    for (n = 0; n <= 24; n += 4) hit('kick', z + n * STEP, -5);                          // into each world, the wall, the zoom out
+    hit('kick', z + 2 * STEP, -5);                                                       // the extra kick that opens his track
+    hit('clap', z + 4 * STEP, -8); hit('clap', z + 12 * STEP, -8); hit('clap', z + 20 * STEP, -8);   // the last of these is on the wall
+  }
   for (n = 28; n < 32; n++) hit('clap', z + n * STEP, -8);                               // the ending: four claps
   hit('acid', z + 28 * STEP, 10);                                                        // and the ACID hit, on the logo
   return true;
