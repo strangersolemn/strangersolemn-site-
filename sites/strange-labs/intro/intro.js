@@ -184,6 +184,8 @@ function render(t) {
   if (punch + rush > 0.01) quad({ mode: 3, cx: 0, cy: 0, hw: AS, hh: 1, col: rush > punch ? ONE : [1, .8, .5], i: (punch + rush) * 0.55, seed: Math.floor(t * 30), addv: 1 });
   var flash = sm(T_IN - 0.1, T_IN, t) * (1 - sm(T_IN, T_IN + 0.35, t)) + beat * 0.16 + hit * 0.3;
   if (flash > 0.01) quad({ mode: 2, cx: 0, cy: 0, hw: AS, hh: 1, col: WHITE, a: flash, fogc: WHITE });
+  // a black frame just before every 8th note (about every 6 frames), from the coin to the logo, so each beat lands on a picture
+  if (t > T_IN + 0.06 && t < T_LOGO - 0.03) { var ph = ((t - T_IN) / (2 * STEP)) % 1; if (ph > 1 - 0.035 / (2 * STEP)) quad({ mode: 2, cx: 0, cy: 0, hw: AS, hh: 1, col: [0, 0, 0], a: 1, fogc: [0, 0, 0] }); }
   // the logo: Solemn's own Strange Labs mark. It slams in on the third hit, its glow dies as the bass note falls,
   // then it switches off like an old screen: down to a line, down to a dot, gone.
   if (t >= T_LOGO) {
