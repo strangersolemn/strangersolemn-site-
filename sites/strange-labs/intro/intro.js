@@ -203,83 +203,158 @@ function render(t) {
   }
 }
 
-// ---------- sound: The Acid Family (Mr 303), ending the way that piece ends ----------
-// Mr 303 is on Bitcoin and plays four inscribed samples: his 909 kick, his 909 clap, a hat and the ACID hit. The files in
-// assets/snd/ are those inscriptions, byte for byte (kick 73f8110c…, clap edb9b5d5…, hat 83407a1c…, ACID hit cfe7e84e…).
-// Tempo (123), the bassline's notes, the drum pattern and every volume are Mr 303's. Its bass synth is Tone.js's MonoSynth;
-// here it is rebuilt with plain WebAudio from the same settings (saw, the 200 Hz filter, the envelope, the second filter at
-// the end of its 16-bar sweep, distortion 0.3), so it is close to the piece, not a recording of it.
-// The cut (his note: "maybe just the last 7 notes"): quiet through the first four worlds, then only the seven bass notes of
-// Mr 303's last bar, from the fifth world to the wall. The seventh is the start of the zoom out, and the ACID hit and four
-// claps land on the logo. ?snd=drums adds Mr 303's drums from the coin onwards (a kick into each world).
-var actx = null, aT0 = 0, sound = false, VOL = 0.95, SND = {}, SNDF = { kick: 'kick.wav', clap: 'clap.wav', hat: 'hat.mp3', acid: 'acid.mp3' };
-function loadSounds() {   // decoded once, before Play, so the whole sting can be scheduled in one go
+// ---------- sound ----------
+// Every sound here lives on Bitcoin and is Solemn's (the hat sits in another wallet; his Acid Family plays it):
+//   the Acid Frogs kit   kick, clap, hat, alt hat, snare, tambourine, wood, two shakers: copies of the inscriptions
+//   the ACID hit and the 16 ACID voices (voices.mp3 holds the 16, one every 0.7 s, each starting 0.1 s into its slot)
+//   The Acid Family's basslines (Mr, Mrs and Baby 303): their notes, tempo and settings, on a WebAudio rebuild of the
+//     Tone.js MonoSynth those pieces use (saw, 200 Hz filter, envelope, second filter, distortion 0.3): close, not a recording
+//   Hiding in the Thread, his inscribed song: four five-second clips
+// IDEAS[0] is what the page plays. IDEAS[1..20] are try-outs: ?ideas shows them as buttons, ?snd=7 plays one from Play.
+// Times are counted in 16ths from the coin (n): worlds at 0 4 8 12 16, the wall 20, the zoom out 24, the logo 28, off 34.
+var actx = null, aT0 = 0, sound = false, SND = {}, REV = {};
+var FILES = { kick: 'kick.wav', clap: 'clap.wav', hat: 'hat.mp3', acid: 'acid.mp3', althat: 'althat.wav', snare: 'snare.wav', tamb: 'tamb.wav', wood: 'wood.wav', sh1: 'shaker1.wav', sh2: 'shaker2.wav', voices: 'voices.mp3', songA: 'song-opening.mp3', songB: 'song-drop1.mp3', songC: 'song-drop2.mp3', songD: 'song-ending.mp3' };
+function loadSounds(names) {   // decoded once, before Play, so a whole sting can be scheduled in one go
   var OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC) return Promise.resolve();
   var oc = new OC(1, 1, 44100);
-  return Promise.all(Object.keys(SNDF).map(function (k) {
-    return fetch('assets/snd/' + SNDF[k]).then(function (r) { return r.arrayBuffer(); }).then(function (a) { return new Promise(function (ok) { oc.decodeAudioData(a, function (b) { SND[k] = b; ok(); }, function () { ok(); }); }); }).catch(function () {});
+  return Promise.all(names.filter(function (k) { return FILES[k] && !SND[k]; }).map(function (k) {
+    return fetch('assets/snd/' + FILES[k]).then(function (r) { return r.arrayBuffer(); }).then(function (a) { return new Promise(function (ok) { oc.decodeAudioData(a, function (b) { SND[k] = b; ok(); }, function () { ok(); }); }); }).catch(function () {});
   }));
 }
-function music() {
+function hz(name) { var m = /^([a-g])([#b]?)(\d)$/i.exec(name), s = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); return 440 * Math.pow(2, (12 * (+m[3] + 1) + s - 69) / 12); }
+var MR = 'C2 A1 B1 - C2 - B1 C2 Eb2 - A1 - B1 - C2 -'.split(' '), BABY = 'C2 - - B1 - Ab3 - Bb1 - C2 B3 - Ab1 - Eb2 -'.split(' '),
+    MRS = ('D#2 D2 A1 - D#2 D2 G#1 - D#2 D2 A1 - D#2 D2 G#1 - E2 D#3 A#1 - E2 D#2 A1 - E2 D#2 A#1 - E2 D#2 A1 - ' +
+           'F2 E2 B1 - F2 E2 A#1 - F2 E2 B1 - F2 E2 A#1 - D#2 D3 A1 - D#2 D2 G#1 - D#2 D2 A1 - D#2 D2 G#1 -').split(' ');
+// the notes of a bassline from step a to step b, with the piece's own filter sweep (base 200 or 300 Hz, near the end of its 16 bars)
+function riff(pat, a, b, shift, base) { var ev = [], n, p, pr; for (n = a; n <= b; n++) { p = pat[((n + shift) % pat.length + pat.length) % pat.length]; pr = n < 16 ? 14 / 15 : 1; if (p !== '-') ev.push({ n: n, hz: hz(p), cut: base + pr * 400 + Math.sin((n + 4) * STEP * 0.5) * 50, q: 2 + pr * 2.25 }); } return ev; }
+function drums(h) { var n; for (n = -2; n < 28; n += 4) h.hit('hat', n, { db: -12 }); for (n = 0; n <= 24; n += 4) h.hit('kick', n, { db: -5 }); h.hit('kick', 2, { db: -5 }); [4, 12, 20].forEach(function (n) { h.hit('clap', n, { db: -8 }); }); }   // Mr 303's drums
+function ending(h) { for (var n = 28; n < 32; n++) h.hit('clap', n, { db: -8 }); h.hit('acid', 28, { db: 10 }); }   // The Acid Family's ending: four claps and the ACID hit
+var KIT = ['kick', 'clap', 'hat', 'acid'];
+var IDEAS = [
+  { name: 'Seven notes', about: 'The last seven bass notes of Mr 303, then four claps and the ACID hit.', need: KIT, vol: 1.5,
+    play: function (h) { h.synth(riff(MR, 16, 24, 0, 200)); ending(h); } },
+  { name: 'Five voices', about: 'A different ACID voice into each world. The ACID hit on the logo.', need: ['voices', 'acid'], vol: 1.5,
+    play: function (h) { [2, 5, 8, 11, 14].forEach(function (v, i) { h.voice(v, i * 4, { db: -6 }); }); h.hit('acid', 28, { db: 10 }); } },
+  { name: 'One word', about: 'Silence all the way. Then the ACID hit, alone, on the logo.', need: ['acid'], vol: 1.5,
+    play: function (h) { h.hit('acid', 28, { db: 10 }); } },
+  { name: 'Echo', about: 'A kick through the coin. The ACID hit on the logo, echoing away into the dark.', need: ['kick', 'acid'], vol: 1.4,
+    play: function (h) { h.hit('kick', 0, { db: -5 }); var e = h.echo(3, 0.55); h.hit('acid', 28, { db: 10, to: e }); } },
+  { name: 'Choir', about: 'One voice on the wall, one on the zoom out, then all 16 ACID voices at once on the logo.', need: ['voices', 'acid'], vol: 0.95,
+    play: function (h) { h.voice(3, 20, { db: -6 }); h.voice(9, 24, { db: -6 }); for (var i = 0; i < 16; i++) h.voice(i, 28, { db: -9, rate: 0.94 + (i * 7 % 16) / 16 * 0.12, dt: (i * 5 % 16) * 0.0016 }); h.hit('acid', 28, { db: 10 }); } },
+  { name: 'Climb', about: 'One ACID voice, higher into each world, faster on the wall. The ACID hit on the logo.', need: ['voices', 'acid'], vol: 1.5,
+    play: function (h) { [0.7, 0.8, 0.9, 1, 1.12].forEach(function (r, i) { h.voice(0, i * 4, { db: -6, rate: r }); }); [1.2, 1.26, 1.33, 1.41].forEach(function (r, i) { h.voice(0, 20 + i, { db: -8, rate: r, dur: 0.1 }); }); h.hit('acid', 28, { db: 10 }); } },
+  { name: 'Stutter', about: 'A kick into each world. The ACID hit stutters through the zoom out, then lands whole on the logo.', need: ['kick', 'acid'], vol: 1.4,
+    play: function (h) { for (var n = 0; n <= 20; n += 4) h.hit('kick', n, { db: -5 }); [24, 25, 26, 26.5, 27, 27.25, 27.5, 27.75].forEach(function (n, i, a) { h.hit('acid', n, { db: 4 + i, off: 0.03, dur: ((a[i + 1] || 28) - n) * STEP * 0.9 }); }); h.hit('acid', 28, { db: 10 }); } },
+  { name: 'Rewind', about: 'Soft hats through the worlds. The ACID hit and a clap play backwards through the zoom out, then forwards on the logo.', need: ['hat', 'clap', 'acid'], vol: 1.5,
+    play: function (h) { for (var n = 2; n < 24; n += 4) h.hit('hat', n, { db: -8 }); h.hit('acid', 28 - SND.acid.duration / 0.35 / STEP, { db: 8, rate: 0.35, rev: 1 }); h.hit('clap', 28 - SND.clap.duration / 0.25 / STEP, { db: -12, rate: 0.25, rev: 1 }); h.hit('acid', 28, { db: 10 }); h.hit('clap', 28, { db: -8 }); } },
+  { name: 'Kicks', about: 'Only the 909 kick: into each world, twice on the wall, nothing in the zoom out, kick and clap on the logo.', need: ['kick', 'clap'], vol: 1.05,
+    play: function (h) { [0, 4, 8, 12, 16, 20, 22].forEach(function (n) { h.hit('kick', n, { db: -5 }); }); h.hit('kick', 28, { db: -3 }); h.hit('clap', 28, { db: -8 }); } },
+  { name: '909 house', about: 'Mr 303\'s drums with no bass: kick, clap and hat. Four claps and the ACID hit on the logo.', need: KIT, vol: 1.15,
+    play: function (h) { drums(h); ending(h); } },
+  { name: 'Percussion', about: 'Shakers getting louder, wood on the beat, tambourine off it, a snare roll through the wall. Clap and ACID on the logo.', need: ['sh1', 'sh2', 'wood', 'tamb', 'snare', 'clap', 'acid'], vol: 1.15,
+    play: function (h) { var n; for (n = -4; n < 20; n++) h.hit(n % 2 ? 'sh2' : 'sh1', n, { db: -22 + (n + 4) * 0.7 }); for (n = 0; n <= 16; n += 4) h.hit('wood', n, { db: -6 }); for (n = 2; n < 20; n += 4) h.hit('tamb', n, { db: -10 });
+      for (n = 20; n < 24; n++) h.hit('snare', n, { db: -16 + (n - 20) * 1.5 }); for (n = 24; n < 28; n += 0.5) h.hit('snare', n, { db: -10 + (n - 24) * 2 }); h.hit('clap', 28, { db: -6 }); h.hit('acid', 28, { db: 10 }); } },
+  { name: 'Snare rush', about: 'A snare roll that keeps speeding up through the worlds and stops dead on the wall. Kick and ACID on the logo.', need: ['snare', 'kick', 'acid'], vol: 1.1,
+    play: function (h) { var n; for (n = 0; n < 8; n += 2) h.hit('snare', n, { db: -14 }); for (n = 8; n < 16; n++) h.hit('snare', n, { db: -13 + (n - 8) * 0.6 }); for (n = 16; n < 20; n += 0.5) h.hit('snare', n, { db: -8 + (n - 16) * 1.5 }); h.hit('kick', 20, { db: -3 }); h.hit('kick', 28, { db: -3 }); h.hit('acid', 28, { db: 10 }); } },
+  { name: 'Slow motion', about: 'The kick gets deeper and slower into each world. The ACID hit comes out low and slow on the logo.', need: ['kick', 'acid'], vol: 1.25,
+    play: function (h) { [1, 0.85, 0.72, 0.6, 0.5, 0.4].forEach(function (r, i) { h.hit('kick', i * 4, { db: -4, rate: r }); }); h.hit('acid', 28, { db: 11, rate: 0.62 }); } },
+  { name: 'Mrs 303', about: 'Mrs 303\'s bassline and drums at full tilt, ending as she ends: four claps and the ACID hit.', need: KIT, vol: 0.9,
+    play: function (h) { h.synth(riff(MRS, -4, 15, 32, 300).concat(riff(MRS, 16, 24, 32, 300))); drums(h); ending(h); } },
+  { name: 'Baby 303', about: 'Baby 303\'s bassline, the squeaky one, with kick and hat. Four claps and the ACID hit.', need: KIT, vol: 1.05,
+    play: function (h) { var n; h.synth(riff(BABY, 0, 24, 0, 200)); for (n = -2; n < 28; n += 4) h.hit('hat', n, { db: -12 }); for (n = 0; n <= 24; n += 4) h.hit('kick', n, { db: -5 }); ending(h); } },
+  { name: 'Acid riser', about: 'One 303 note, climbing and opening up all the way through the worlds. It cuts on the wall. Claps and ACID on the logo.', need: KIT, vol: 1.05,
+    play: function (h) { var ev = [], n, k; for (n = -4; n < 20; n++) { k = (n + 4) / 23; ev.push({ n: n, hz: 65.41 * Math.pow(2, k * 1.5), f1: 210 * Math.pow(12, k), cut: 300 * Math.pow(10, k), q: 3 + k * 6 }); } h.synth(ev); h.hit('kick', 20, { db: -3 }); ending(h); } },
+  { name: 'Power down', about: 'A kick through the coin, then quiet. On the logo a kick and one long 303 note that sinks and dies as the logo switches off.', need: ['kick'], vol: 1.0,
+    play: function (h) { h.hit('kick', 0, { db: -5 }); h.hit('kick', 28, { db: -3 }); h.synth([{ n: 28, len: 6, hz: 110, to: 27.5, f1: 900, f1To: 90, cut: 900, cutTo: 120, q: 5, sus: 0.6 }]); } },
+  { name: 'Song: opening', about: 'The first five seconds of your song Hiding in the Thread.', need: ['songA'], vol: 1.6, play: function (h) { h.hit('songA', -4); h.fade(34, 0.4); } },
+  { name: 'Song: drop on the coin', about: 'Hiding in the Thread, cut so its first drop lands as you go through the coin.', need: ['songB'], vol: 1.0, play: function (h) { h.hit('songB', -4); h.fade(34, 0.4); } },
+  { name: 'Song: drop on the logo', about: 'Hiding in the Thread, cut so the quiet part runs under the worlds and the big drop lands on the logo.', need: ['songC'], vol: 1.15, play: function (h) { h.hit('songC', -4); h.fade(34, 0.3); } },
+  { name: 'Song: ending', about: 'The last seconds of Hiding in the Thread, cut so its final hit lands on the logo.', need: ['songD'], vol: 1.3, play: function (h) { h.hit('songD', -4); h.fade(34, 0.45); } }
+];
+function music(k) {
   var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   if (actx) { try { actx.close(); } catch (e) {} }
-  actx = new AC(); var out = actx.createGain(), drums = q.get('snd') === 'drums'; out.gain.value = drums ? VOL : VOL * 1.6; out.connect(actx.destination);   // the notes alone can sit louder aT0 = actx.currentTime + 0.12;
-  var z = aT0 + T_IN, n, i;   // z: the coin. n counts 16ths from there: bar one is 0..15, Mr 303's last bar is 16..31
-  function hit(name, t, db) { if (!SND[name]) return; var s = actx.createBufferSource(), g = actx.createGain(); s.buffer = SND[name]; g.gain.value = Math.pow(10, db / 20); s.connect(g); g.connect(out); s.start(t); }
-  // the bassline
-  var HZ = { C2: 65.41, A1: 55, B1: 61.74, Eb2: 77.78 }, PAT = ['C2', 'A1', 'B1', 0, 'C2', 0, 'B1', 'C2', 'Eb2', 0, 'A1', 0, 'B1', 0, 'C2', 0];
-  var osc = actx.createOscillator(), f1 = actx.createBiquadFilter(), amp = actx.createGain(), vol = actx.createGain(), f2 = actx.createBiquadFilter(), ws = actx.createWaveShaper();
-  osc.type = 'sawtooth'; f1.type = 'lowpass'; f1.Q.value = 1; f1.frequency.value = 210; vol.gain.value = Math.pow(10, -10 / 20); f2.type = 'lowpass';
-  var curve = new Float32Array(1024), x; for (i = 0; i < 1024; i++) { x = i / 1023 * 2 - 1; curve[i] = Math.abs(x) < 0.001 ? 0 : (33 * x * 20 * Math.PI / 180) / (Math.PI + 30 * Math.abs(x)); } ws.curve = curve;   // Tone's Distortion(0.3)
-  osc.connect(f1); f1.connect(amp); amp.connect(vol); vol.connect(f2); f2.connect(ws); ws.connect(out);
-  var notes = [], t, pr; for (n = 16; n <= 24; n++) if (PAT[(n + 16) % 16]) notes.push(n);   // the last seven
-  notes.forEach(function (n) { t = z + n * STEP; pr = n < 16 ? 14 / 15 : 1; osc.frequency.setValueAtTime(HZ[PAT[(n + 16) % 16]], t); f2.frequency.setValueAtTime(200 + pr * 400 + Math.sin((n + 4) * STEP * 0.5) * 50, t); f2.Q.setValueAtTime(2 + pr * 2.25, t); });
-  // its envelope (attack 0.01, decay 0.4 to 0.3, release 0.4, each note a 16th at 0.8), worked out every millisecond
-  var len = 29 * STEP + 0.6, N = Math.ceil(len * 1000), env = new Float32Array(N), v = 0, v0 = 0, on = -1, k = 0, e, step = 1 - Math.exp(-0.001 / (Math.log(1.4) / Math.log(200)));
-  for (i = 0; i < N; i++) {
-    if (k < notes.length && i / 1000 >= (notes[k] + 4) * STEP) { on = (notes[k] + 4) * STEP; v0 = v; k++; }
-    if (on >= 0) { e = i / 1000 - on; if (e < 0.01) v = v0 + (0.8 - v0) * e / 0.01; else v += ((e < STEP ? 0.24 : 0) - v) * step; }
-    env[i] = v;
-  }
-  amp.gain.setValueAtTime(0, aT0); amp.gain.setValueCurveAtTime(env, z - 4 * STEP, len); osc.start(z - 4 * STEP); osc.stop(z - 4 * STEP + len);
-  // the drums, at Mr 303's volumes
-  if (drums) {
-    for (n = -2; n < 32; n += 4) hit('hat', z + n * STEP, -12);                           // off every beat
-    for (n = 0; n <= 24; n += 4) hit('kick', z + n * STEP, -5);                          // into each world, the wall, the zoom out
-    hit('kick', z + 2 * STEP, -5);                                                       // the extra kick that opens his track
-    hit('clap', z + 4 * STEP, -8); hit('clap', z + 12 * STEP, -8); hit('clap', z + 20 * STEP, -8);   // the last of these is on the wall
-  }
-  for (n = 28; n < 32; n++) hit('clap', z + n * STEP, -8);                               // the ending: four claps
-  hit('acid', z + 28 * STEP, 10);                                                        // and the ACID hit, on the logo
+  actx = new AC(); var out = actx.createGain(), idea = IDEAS[k] || IDEAS[0], vol = idea.vol || 1; out.gain.value = vol; out.connect(actx.destination); aT0 = actx.currentTime + 0.12;
+  var z = aT0 + T_IN;   // the coin
+  var h = {
+    hit: function (name, n, o) {   // a sample at step n. o: db, rate, rev (backwards), off and dur (a slice), dt (seconds late), to (also send it here)
+      o = o || {}; var b = SND[name]; if (!b) return;
+      if (o.rev) { if (!REV[name]) { var r = actx.createBuffer(b.numberOfChannels, b.length, b.sampleRate), c, d, s0, j; for (c = 0; c < b.numberOfChannels; c++) { s0 = b.getChannelData(c); d = r.getChannelData(c); for (j = 0; j < d.length; j++) d[j] = s0[d.length - 1 - j]; } REV[name] = r; } b = REV[name]; }
+      var s = actx.createBufferSource(), g = actx.createGain(), t = Math.max(aT0, z + n * STEP + (o.dt || 0)); s.buffer = b; s.playbackRate.value = o.rate || 1; g.gain.value = Math.pow(10, (o.db || 0) / 20);
+      s.connect(g); g.connect(out); if (o.to) g.connect(o.to);
+      if (o.dur) s.start(t, o.off || 0, o.dur); else s.start(t, o.off || 0);
+    },
+    voice: function (i, n, o) { o = o || {}; o.off = i * 0.7 + 0.1; o.dur = o.dur || 0.56; h.hit('voices', n, o); },
+    echo: function (steps, fb) { var d = actx.createDelay(2), f = actx.createGain(), i = actx.createGain(); d.delayTime.value = steps * STEP; f.gain.value = fb; i.connect(d); d.connect(f); f.connect(d); d.connect(out); return i; },
+    fade: function (n, secs) { out.gain.setValueAtTime(vol, z + n * STEP); out.gain.linearRampToValueAtTime(0.0001, z + n * STEP + secs); },
+    synth: function (ev) {   // the 303. ev: n, hz, len (16ths), cut and q (second filter), f1 (first filter), to / cutTo / f1To (glides), sus
+      if (!ev.length) return;
+      var osc = actx.createOscillator(), f1 = actx.createBiquadFilter(), amp = actx.createGain(), sv = actx.createGain(), f2 = actx.createBiquadFilter(), ws = actx.createWaveShaper(), i, x;
+      osc.type = 'sawtooth'; f1.type = 'lowpass'; f1.Q.value = 1; sv.gain.value = Math.pow(10, -10 / 20); f2.type = 'lowpass';
+      var curve = new Float32Array(1024); for (i = 0; i < 1024; i++) { x = i / 1023 * 2 - 1; curve[i] = Math.abs(x) < 0.001 ? 0 : (33 * x * 20 * Math.PI / 180) / (Math.PI + 30 * Math.abs(x)); } ws.curve = curve;   // Tone's Distortion(0.3)
+      osc.connect(f1); f1.connect(amp); amp.connect(sv); sv.connect(f2); f2.connect(ws); ws.connect(out);
+      ev.forEach(function (e) {
+        var t = z + e.n * STEP, L = (e.len || 1) * STEP;
+        osc.frequency.setValueAtTime(e.hz, t); if (e.to) osc.frequency.exponentialRampToValueAtTime(e.to, t + L);
+        f1.frequency.setValueAtTime(e.f1 || 210, t); if (e.f1To) f1.frequency.exponentialRampToValueAtTime(e.f1To, t + L);
+        f2.frequency.setValueAtTime(e.cut || 600, t); if (e.cutTo) f2.frequency.exponentialRampToValueAtTime(e.cutTo, t + L); f2.Q.setValueAtTime(e.q || 4.25, t);
+      });
+      // its envelope (attack 0.01, decay 0.4 to 0.3, release 0.4, each note at 0.8), worked out every millisecond
+      var n0 = ev[0].n, last = ev[ev.length - 1], len = (last.n - n0 + (last.len || 1)) * STEP + 0.6, N = Math.ceil(len * 1000), env = new Float32Array(N), v = 0, v0 = 0, on = -1, hold = 0, sus = 0.24, k = 0, e, step = 1 - Math.exp(-0.001 / (Math.log(1.4) / Math.log(200)));
+      for (i = 0; i < N; i++) {
+        if (k < ev.length && i / 1000 >= (ev[k].n - n0) * STEP) { on = (ev[k].n - n0) * STEP; hold = (ev[k].len || 1) * STEP; sus = ev[k].sus || 0.24; v0 = v; k++; }
+        if (on >= 0) { e = i / 1000 - on; if (e < 0.01) v = v0 + (0.8 - v0) * e / 0.01; else v += ((e < hold ? sus : 0) - v) * step; }
+        env[i] = v;
+      }
+      amp.gain.setValueAtTime(0, aT0); amp.gain.setValueCurveAtTime(env, z + n0 * STEP, len); osc.start(z + n0 * STEP); osc.stop(z + n0 * STEP + len);
+    }
+  };
+  idea.play(h);
   return true;
 }
 
 // ---------- loading and playing ----------
 var playing = false, t0 = 0, frozen = null, q = new URLSearchParams(location.search);
+var ideasMode = q.has('ideas'), pick = IDEAS[parseInt(q.get('snd'), 10)] ? parseInt(q.get('snd'), 10) : 0, lastIdea = 0;   // ?ideas: the 20 try-out sounds as buttons
 function frame() {
   if (!playing) return;
   if (sound && actx.state !== 'running' && performance.now() - t0 > 600) sound = false;   // the browser would not start the sound: carry on without it
   var t = sound ? Math.max(0, actx.currentTime - aT0) : (performance.now() - t0) / 1000;
-  if (t >= T_END) { playing = false; render(T_END); playBtn.textContent = 'Play again'; msg.innerHTML = '<a class="tiny" href="../">Enter Strange Labs</a>'; ui.classList.remove('off'); return; }
+  if (t >= T_END) {
+    playing = false; render(T_END); ui.classList.remove('off');
+    if (ideasMode) msg.textContent = lastIdea + '. ' + IDEAS[lastIdea].name + ': ' + IDEAS[lastIdea].about;
+    else { playBtn.textContent = 'Play again'; msg.innerHTML = '<a class="tiny" href="../">Enter Strange Labs</a>'; }
+    return;
+  }
   render(t); requestAnimationFrame(frame);
 }
-function play(silent) {
+function play(silent, k) {
   ui.classList.add('off'); playing = true; t0 = performance.now(); sound = false;
-  if (!silent) { try { sound = music(); if (sound && actx.resume) actx.resume(); } catch (e) { sound = false; } }
+  if (!silent) { try { sound = music(k === undefined ? pick : k); if (sound && actx.resume) actx.resume(); } catch (e) { sound = false; } }
   requestAnimationFrame(frame);
 }
 playBtn.onclick = function () { play(false); };
+function ideasUI() {   // one button per try-out; the one just played stays lit
+  var box = document.createElement('div'); box.id = 'ideas'; ui.classList.add('ideas'); playBtn.hidden = true;
+  IDEAS.forEach(function (d, k) {
+    if (!k) return; var b = document.createElement('button'), num = document.createElement('b'); b.className = 'idea'; num.textContent = k; b.appendChild(num); b.appendChild(document.createTextNode(d.name)); b.title = d.about;
+    b.onclick = function () { [].forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); }); lastIdea = k; play(false, k); };
+    box.appendChild(b);
+  });
+  ui.insertBefore(box, msg); msg.textContent = 'Tap a number to hear that sound with the opener.';
+}
 window.addEventListener('resize', function () { if (!playing && M) render(frozen === null ? (playBtn.textContent === 'Play again' ? T_END : 0.75 * Q) : frozen); });
 fetch('assets/manifest.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (m) {
   M = m; var names = [], done = 0;
   Object.keys(m).forEach(function (k) { [].concat(m[k]).forEach(function (n) { names.push(typeof n === 'string' ? n : n.src); }); });
-  return Promise.all(names.map(function (n) { return load(n).then(function (t) { tex[n.replace('.webp', '')] = t; msg.textContent = 'Loading ' + Math.round(++done / names.length * 100) + '%'; }); }).concat(loadSounds()));
+  return Promise.all(names.map(function (n) { return load(n).then(function (t) { tex[n.replace('.webp', '')] = t; msg.textContent = 'Loading ' + Math.round(++done / names.length * 100) + '%'; }); }).concat(loadSounds(ideasMode ? Object.keys(FILES) : IDEAS[pick].need)));
 }).then(function () {
   build();
   window.render = render; window.introLength = T_END;   // for frame-by-frame capture
   if (q.has('t')) { frozen = parseFloat(q.get('t')); ui.hidden = true; document.getElementById('skip').hidden = true; render(frozen); return; }
   for (var b = 0.4; b < T_END; b += 0.3) render(b);   // draw each part once now, so nothing stutters the first time through
   render(0.75 * Q); msg.textContent = 'Sound on'; playBtn.hidden = false;
+  if (ideasMode) ideasUI();
   if (q.has('auto')) play(true);
 }).catch(function (e) { msg.textContent = 'Could not load the intro: ' + e.message; });
 })();
