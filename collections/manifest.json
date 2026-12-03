@@ -173,13 +173,16 @@
   },
   {
     "id": "doom",
-    "title": "DOOM",
+    "title": "DOOM by Solemn",
     "chain": "ordinals",
     "year": 2024,
     "supply": 105,
     "uniquePieces": 105,
     "onchain": true,
-    "galleryUrl": "https://ordinals.com/inscription/ea365882ee7b587a3fe4115806b7147363da0d8d5bde8f985175c87f84010824i0"
+    "galleryUrl": "https://ordinals.com/inscription/ea365882ee7b587a3fe4115806b7147363da0d8d5bde8f985175c87f84010824i0",
+    "marketplaces": {
+      "ord-net": "https://ord.net/collection/doom_by_glitch_studio"
+    }
   },
   {
     "id": "fiat-mafia",
@@ -202,7 +205,10 @@
     "year": 2024,
     "supply": 21,
     "uniquePieces": 21,
-    "galleryUrl": "https://ordinals.com/inscription/c03a78737a663c137a18f2ce6e256ef8e44db866fecfdfdf33d0eedf0a155ea1i0"
+    "galleryUrl": "https://ordinals.com/inscription/c03a78737a663c137a18f2ce6e256ef8e44db866fecfdfdf33d0eedf0a155ea1i0",
+    "marketplaces": {
+      "ord-net": "https://ord.net/collection/a_solemn_rose"
+    }
   },
   {
     "id": "glitch-pack",

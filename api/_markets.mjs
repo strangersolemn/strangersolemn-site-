@@ -70,10 +70,22 @@ export default [
   "slug": "deliverance"
  },
  {
+  "id": "doom",
+  "title": "DOOM by Solemn",
+  "chain": "btc",
+  "slug": "doom_by_glitch_studio"
+ },
+ {
   "id": "fiat-mafia",
   "title": "Fiat Mafia",
   "chain": "btc",
   "slug": "fiatmafia"
+ },
+ {
+  "id": "a-solemn-rose",
+  "title": "A Solemn Rose",
+  "chain": "btc",
+  "slug": "a_solemn_rose"
  },
  {
   "id": "glitch-pack",
