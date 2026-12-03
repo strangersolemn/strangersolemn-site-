@@ -27,6 +27,12 @@ export default [
   "slug": "btceditionsbysolemn"
  },
  {
+  "id": "the-masters",
+  "title": "The Masters",
+  "chain": "btc",
+  "slug": "themastersbysolemn"
+ },
+ {
   "id": "pepe-parrots",
   "title": "Pepe Parrots",
   "chain": "eth",

@@ -77,7 +77,10 @@
     "supply": 31,
     "uniquePieces": 31,
     "onchain": true,
-    "galleryUrl": "https://ordinals.com/inscription/b5f53e5582cce8050defc3e230ded4ebfca1d2aa6fa13add63703b7d7e04b8c9i0"
+    "galleryUrl": "https://ordinals.com/inscription/b5f53e5582cce8050defc3e230ded4ebfca1d2aa6fa13add63703b7d7e04b8c9i0",
+    "marketplaces": {
+      "ord-net": "https://ord.net/collection/themastersbysolemn"
+    }
   },
   {
     "id": "pepe-parrots",
