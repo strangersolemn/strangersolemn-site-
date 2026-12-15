@@ -8,6 +8,7 @@
 * [Make your first beat](block-studio/quick-start.md)
 * [Patterns and the song](block-studio/song.md)
 * [Synths, the Rack and effects](block-studio/sound.md)
+* [Record your voice or an instrument](block-studio/record.md)
 * [Sound packs](block-studio/packs.md)
 * [POCKET LAB](block-studio/pocket-lab.md)
 * [Name it, export it, inscribe it](block-studio/export.md)

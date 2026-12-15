@@ -17,7 +17,7 @@
 <!-- This page is only a window. The tool is the inscription below: the loader, which always shows the newest BLOCK STUDIO on its sat. -->
 <div class="tool-frame">
   <p class="wait tiny">Loading BLOCK STUDIO from Bitcoin…</p>
-  <iframe id="bs" title="BLOCK STUDIO" allow="autoplay; clipboard-write; fullscreen; midi"></iframe>
+  <iframe id="bs" title="BLOCK STUDIO" allow="autoplay; microphone; clipboard-write; fullscreen; midi"></iframe>
   <script>/* a computer gets the full studio, a phone gets POCKET LAB */ document.getElementById('bs').src = 'https://ordinals.com/content/f36b533e2cab30f6a0c4eb901dc409f8c27914829b6f32d28e28a08c5c1f8753i0' + (Math.min(innerWidth, innerHeight) >= 600 && !matchMedia('(pointer:coarse)').matches ? '?daw=1' : '');</script>
 </div>
 </body>
