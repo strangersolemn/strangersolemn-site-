@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BLOCK STUDIO · Strange Labs</title>
+<meta name="description" content="BLOCK STUDIO, a digital audio workstation running straight from Bitcoin. Make beats, build the song, export and inscribe.">
+<meta name="theme-color" content="#0f1012">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../labs.css?v=4">
+</head>
+<body class="tool-page">
+<header class="strip">
+  <a class="mark" href="../"><i class="led" aria-hidden="true"></i>← Strange Labs</a>
+  <a class="tiny" href="https://ordinals.com/inscription/f36b533e2cab30f6a0c4eb901dc409f8c27914829b6f32d28e28a08c5c1f8753i0" target="_blank" rel="noopener">On Bitcoin ↗</a>
+</header>
+<!-- This page is only a window. The tool is the inscription below: the loader, which always shows the newest BLOCK STUDIO on its sat. -->
+<div class="tool-frame">
+  <p class="wait tiny">Loading BLOCK STUDIO from Bitcoin…</p>
+  <iframe id="bs" title="BLOCK STUDIO" allow="autoplay; clipboard-write; fullscreen; midi"></iframe>
+  <script>/* a computer gets the full studio, a phone gets POCKET LAB */ document.getElementById('bs').src = 'https://ordinals.com/content/f36b533e2cab30f6a0c4eb901dc409f8c27914829b6f32d28e28a08c5c1f8753i0' + (Math.min(innerWidth, innerHeight) >= 600 && !matchMedia('(pointer:coarse)').matches ? '?daw=1' : '');</script>
+</div>
+</body>
+</html>
