@@ -2,6 +2,19 @@
 
 * [Strange Labs docs](README.md)
 
+## BLOCK STUDIO
+
+* [What it is](block-studio/README.md)
+* [Make your first beat](block-studio/quick-start.md)
+* [Patterns and the song](block-studio/song.md)
+* [Synths, the Rack and effects](block-studio/sound.md)
+* [Sound packs](block-studio/packs.md)
+* [POCKET LAB](block-studio/pocket-lab.md)
+* [Name it, export it, inscribe it](block-studio/export.md)
+* [Plug-ins, for coders](block-studio/plug-ins.md)
+* [Connect your AI](block-studio/ai.md)
+* [Questions](block-studio/faq.md)
+
 ## Gl1tch CC0mposer
 
 * [What it is](gl1tch-composer/README.md)
