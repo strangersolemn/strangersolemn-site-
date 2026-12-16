@@ -83,7 +83,7 @@ async function slugFor(m, h) {
 }
 
 async function ethereum() {
-  const key = process.env.OPENSEA_API_KEY;
+  const key = (process.env.OPENSEA_API_KEY || process.env.OpenseaAPI);
   if (!key) throw Object.assign(new Error('not-configured'), { code: 'not-configured' });
   const h = { 'x-api-key': key };
   return pool(MARKETS.filter((m) => m.chain === 'eth'), 3, async (m) => {
