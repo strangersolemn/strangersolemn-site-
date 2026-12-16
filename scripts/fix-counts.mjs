@@ -1,9 +1,9 @@
-// Real supplies and holders for the new site. Run after sites/main/build-data.mjs:
+// Real supplies and holders for the new site. Run after scripts/build-data.mjs:
 //   node scripts/fix-counts.mjs <btc-owners-all-YYYY-MM-DD.json>
 // The collectors snapshot only looks at one copy of each artwork, so it misses nearly everyone who holds an edition.
 // Bitcoin comes from the full trace (every inscription's owner); Ethereum edition supplies are read from chain. Tezos is left alone (off the front page).
 import fs from 'node:fs';
-const DIR = 'sites/main/data', OWN = new Set(['0xc74c03e0d04003dcccdbb1c7f2536e6000fcd7c1']);   // Solemn's deployer wallet
+const DIR = 'data', OWN = new Set(['0xc74c03e0d04003dcccdbb1c7f2536e6000fcd7c1']);   // Solemn's deployer wallet
 const OWN_BTC = 2;   // wallets in the trace that are Solemn's own (wiki/solemn.md, 21 Oct 2026)
 const EDITIONS = new Set(['leverage', 'btc-editions']);   // Bitcoin artworks with many copies
 const ETH = ['reflections', 'glitch-bomb', 'cc0-party', 'editions-by-solemn'];   // ERC-1155 with totalSupply(id)

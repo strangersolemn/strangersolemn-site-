@@ -1,4 +1,4 @@
-// built by sites/main/build-data.mjs — which marketplace slug each collection sells under
+// built by scripts/build-data.mjs — which marketplace slug each collection sells under
 export default [
  {
   "id": "frontrun",

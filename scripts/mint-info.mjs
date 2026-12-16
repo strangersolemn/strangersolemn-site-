@@ -1,11 +1,11 @@
 // Reads the mint record of every Ethereum collection off Blockscout (no key needed):
 // who deployed the contract and when, plus the first and last mint of the pieces on the site.
-//   node sites/main/mint-info.mjs [id ...]   → sites/main/data/mint.json (build-data.mjs merges it in)
+//   node scripts/mint-info.mjs [id ...]   → data/mint.json (build-data.mjs merges it in)
 // With ids, only those collections are re-read and the rest of mint.json is kept.
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const API = 'https://eth.blockscout.com/api/v2';
 const SHARED = { '0x495f947276749ce646f68ac8c248420045cb7b5e': 'OpenSea Shared Storefront' };
 const ZERO = '0x0000000000000000000000000000000000000000';
@@ -45,7 +45,7 @@ async function deployOf(contract) {
 
 const manifest = read('collections/manifest.json');
 const only = process.argv.slice(2);
-const OUTFILE = path.join(ROOT, 'sites/main/data/mint.json');
+const OUTFILE = path.join(ROOT, 'data/mint.json');
 const out = only.length && fs.existsSync(OUTFILE) ? JSON.parse(fs.readFileSync(OUTFILE, 'utf8')) : {};
 for (const c of manifest.filter((c) => c.chain === 'ethereum' && (!only.length || only.includes(c.id)))) {
   const pieces = read(`collections/${c.id}.json`).pieces || [];

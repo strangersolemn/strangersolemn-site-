@@ -1,5 +1,5 @@
 // Shared by every page. Media paths in the data are relative to the main site root.
-const SITE_ROOT = '../../';
+const SITE_ROOT = '';
 const CHAINS = { ethereum: 'Ethereum', ordinals: 'Bitcoin', tezos: 'Tezos', solana: 'Solana' };
 
 // Bitcoin pieces are live code and some take minutes to start, so nothing on the site ever loads one:
@@ -135,7 +135,7 @@ function forSale() {
 // While it's off no listing carries l.buy, every Buy button opens the piece on OpenSea, and no wallet code is loaded.
 let buyReq;
 const buyHere = (o) => (buyReq ||= new Promise((ok, no) => {
-  const s = document.createElement('script'); s.src = 'buy.js?v=21'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = 'buy.js?v=22'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
 })).then(() => openBuy(o)).catch(() => { location.href = o.l.url; });
 const price = (p, unit) => `${Number(Number(p).toPrecision(3))} ${unit === 'WETH' ? 'WETH' : unit || ''}`.trim();
 // a listing as a site "piece" row, for listings the site's own data doesn't have a picture for

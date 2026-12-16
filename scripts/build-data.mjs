@@ -1,11 +1,11 @@
 // Builds the data the new site reads, from the collection JSONs + the collectors snapshot.
-//   node sites/main/build-data.mjs
-// Writes sites/main/data/index.js (the timeline) and sites/main/data/<id>.json (one per project page).
+//   node scripts/build-data.mjs
+// Writes data/index.js (the timeline) and data/<id>.json (one per project page).
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-const OUT = path.join(ROOT, 'sites/main/data');
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const OUT = path.join(ROOT, 'data');
 const read = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
 
 // Side collections live inside their parent's page, not on the timeline.
@@ -35,7 +35,7 @@ const moving = (p) => p.loop || p.preview || null;
 const kind = (p) => p.animType || p.imageType || (p.animationUrl ? 'html' : 'still');
 // Filebase refuses some of these, Pinata serves them; Pets/Punks also have small local copies
 const gateway = (u) => (u || '').replace('https://ipfs.filebase.io/ipfs/', 'https://gateway.pinata.cloud/ipfs/');
-const LOCAL_THUMBS = { 'strangers-pets': 'sites/main/thumbs/strangers-pets-', 'strange-punks': 'sites/main/thumbs/strange-punks-' };
+const LOCAL_THUMBS = { 'strangers-pets': 'thumbs/strangers-pets-', 'strange-punks': 'thumbs/strange-punks-' };
 let current = '';
 const thumbOf = (p) => {
   const local = LOCAL_THUMBS[current] && `${LOCAL_THUMBS[current]}${p.tokenId}.jpg`;
@@ -97,7 +97,7 @@ for (const c of manifest) {
 timeline.sort((a, b) => b.year - a.year);
 fs.mkdirSync(path.join(ROOT, 'api'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'api/_markets.mjs'),
-  `// built by sites/main/build-data.mjs — which marketplace slug each collection sells under\nexport default ${JSON.stringify(markets, null, 1)};\n`);
+  `// built by scripts/build-data.mjs — which marketplace slug each collection sells under\nexport default ${JSON.stringify(markets, null, 1)};\n`);
 fs.writeFileSync(path.join(OUT, 'index.js'),
   `// built by build-data.mjs from collections/manifest.json — snapshot ${snap.updated}\n` +
   `window.WORKS = ${JSON.stringify(timeline)};\nwindow.TOTALS = ${JSON.stringify(snap.totals)};\n`);

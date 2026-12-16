@@ -1,0 +1,8 @@
+{
+  "redirects": [
+    { "source": "/collections.html", "destination": "/", "permanent": false },
+    { "source": "/v2.html", "destination": "/", "permanent": false },
+    { "source": "/sites/main", "destination": "/", "permanent": false },
+    { "source": "/sites/main/:path*", "destination": "/:path*", "permanent": false }
+  ]
+}
