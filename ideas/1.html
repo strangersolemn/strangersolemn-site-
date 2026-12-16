@@ -19,11 +19,14 @@ li .y{color:#8a8a8a}li.on a{font-weight:600}li.on .y{color:#111}
 <div id="l"></div><h2 id="i">Interviews</h2><ul><li><a href="https://www.youtube.com/watch?v=dUvvKybClIE&t=2237s"><span>E3 Digital</span><span class="y">Video</span></a></li><li><a href="../articles.html"><span>From the Studio to the Script</span><span class="y">Read</span></a></li></ul></main>
 <script src="data.js"></script><script>
 const f=document.getElementById('f'),l=document.getElementById('l');let cur;
+const v=document.createElement('video'),im=new Image(),got={};Object.assign(v,{muted:true,loop:true,playsInline:true,preload:'auto'});v.setAttribute('muted','');v.setAttribute('playsinline','');f.append(im,v);let t;
+const still=w=>got[w.id]||=Object.assign(new Image(),{src:`../art/covers/${w.id}.jpg`});
 function show(w,li){if(cur===w.id)return;cur=w.id;document.querySelectorAll('li.on').forEach(x=>x.classList.remove('on'));li.classList.add('on');
- const i=new Image();i.src=`../art/covers/${w.id}.jpg`;i.alt=w.title;i.className='new';f.replaceChildren(i);
- if(w.loop){const v=document.createElement('video');Object.assign(v,{src:'../'+w.loop,muted:true,loop:true,autoplay:true,playsInline:true});v.style.opacity=0;v.onplaying=()=>v.style.opacity=1;f.append(v);v.play().catch(()=>{})}}
+ v.pause();v.style.opacity=0;im.alt=w.title;im.src=still(w).src;clearTimeout(t);
+ t=setTimeout(()=>{const k=all.indexOf(li);[k+1,k+2,k+3,k-1].forEach(n=>all[n]&&still(all[n].w));if(!w.loop)return;v.src='../'+w.loop;v.play().catch(()=>{})},140)} // the loop only loads once you stop on a row
+v.addEventListener('playing',()=>{v.style.opacity=1});
 for(const[c,n]of[['ordinals','Bitcoin'],['ethereum','Ethereum']]){l.insertAdjacentHTML('beforeend',`<h2>${n}</h2>`);const u=document.createElement('ul');l.append(u);
  for(const w of W.filter(x=>x.chain===c)){const li=document.createElement('li');li.innerHTML=`<a href="${w.link}"><span>${w.title}</span><span class="y">${w.year}</span></a>`;li.w=w;li.onmouseenter=()=>show(w,li);li.onfocusin=()=>show(w,li);u.append(li)}}
-const all=[...l.querySelectorAll('li')];show(all[0].w,all[0]);
+var all=[...l.querySelectorAll('li')];show(all[0].w,all[0]);
 const pick=()=>{if(scrollY<40)return show(all[0].w,all[0]);const m=innerWidth<820?f.getBoundingClientRect().bottom+60:innerHeight*.42;let b=all[0],d=1e9;for(const x of all){const r=x.getBoundingClientRect(),k=Math.abs(r.top-m);if(k<d)d=k,b=x}show(b.w,b)};addEventListener('scroll',()=>requestAnimationFrame(pick),{passive:true});
 </script></html>
