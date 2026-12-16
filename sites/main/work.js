@@ -172,7 +172,8 @@
     if (!col || col.error) listings.innerHTML = linksBox('See what is for sale:');
     else if (!col.listings.length) { $('saleCount').textContent = 0; listings.innerHTML = linksBox('Nothing listed right now. Every piece is held.'); }
     else {
-      $('saleCount').textContent = num(col.listed ?? col.listings.length);
+      const listed = `${num(col.listed ?? col.listings.length)}${col.more ? '+' : ''}`;
+      $('saleCount').textContent = listed;
       $('buyNote').textContent = `live from ${col.market} · cheapest first`;
       const g = document.createElement('div'); g.className = 'grid';
       const rows = col.listings.map((l) => {
@@ -188,7 +189,7 @@
       listings.appendChild(g);
       const all = document.createElement('a');
       all.className = 'btn sale-all'; all.href = col.url; all.target = '_blank'; all.rel = 'noopener';
-      all.textContent = col.listed ? `All ${num(col.listed)} listed on ${col.market} ↗` : `Everything listed on ${col.market} ↗`;
+      all.textContent = col.listed ? `All ${listed} listed on ${col.market} ↗` : `Everything listed on ${col.market} ↗`;
       listings.appendChild(all);
     }
   }

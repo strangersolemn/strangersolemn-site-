@@ -113,7 +113,7 @@ async function ethereum() {
       const nft = (await json(`${OS}/chain/ethereum/contract/${l.contract}/nfts/${l.token}`, { headers: h })).nft;
       if (nft) Object.assign(l, { name: nft.name, image: nft.display_image_url || nft.image_url });
     });
-    return { ...base, floor: listings[0]?.price ?? null, listed: all.length, listings };
+    return { ...base, floor: listings[0]?.price ?? null, listed: all.length, more: !!r.next, listings };
   });
 }
 
