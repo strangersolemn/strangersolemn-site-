@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Collect — strangersolemn</title>
+<meta name="description" content="Own a piece by Solemn: the cheapest piece for sale right now on Bitcoin and on Ethereum, and the lowest price in every collection.">
+<meta name="theme-color" content="#F4F2EC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=5">
+</head>
+<body>
+<main class="tree">
+  <header class="me collect-head">
+    <a class="back label" href="./">← @strangersolemn</a>
+    <h1>Collect</h1>
+    <p class="tag">Own a piece. The cheapest on each chain, right now.</p>
+  </header>
+
+  <section class="tree-sec collect" id="collect" hidden>
+    <div class="picks" id="picks"></div>
+    <p class="empty" id="none" hidden>Prices are loading from the marketplaces. If nothing shows, everything is held right now.</p>
+    <h2 class="label">Lowest price in every collection</h2>
+    <div id="floors"></div>
+  </section>
+</main>
+
+<footer class="foot tree-foot label">© Solemn · strangersolemn.art</footer>
+
+<script src="data/index.js"></script>
+<script src="common.js?v=4"></script>
+<script src="collect.js?v=1"></script>
+</body>
+</html>
