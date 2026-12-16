@@ -13,13 +13,16 @@
       p = c.pieces.find((x) => x[0] && String(x[0]) === l.token) || null;
     } catch {}
     p ||= listingPiece(l, key);
-    if (p[4] || (p[2] && !/html/.test(p[5]))) return fillArt(box, p[2], p[4], p[1]);
-    const f = document.createElement('iframe');
-    f.src = p[6] || p[3]; f.loading = 'lazy'; f.title = ''; f.tabIndex = -1; f.setAttribute('sandbox', 'allow-scripts');
-    box.appendChild(f);
+    fillArt(box, p[2], p[4], p[1]);
   }
   forSale().then((d) => {
-    if (!d) { $('none').hidden = false; return; }
+    if (!d || !['btc', 'eth'].some((k) => d[k]?.status === 'ok')) {   // no live prices: still a useful list
+      document.querySelector('.collect-head .tag').textContent = 'Pick a collection to see what is for sale.';
+      document.querySelector('#collect > h2').hidden = true;
+      $('floors').innerHTML = [['Bitcoin', 'ordinals'], ['Ethereum', 'ethereum']].map(([name, chain]) => `<h3 class="label">${name}</h3>` +
+        (window.WORKS || []).filter((w) => w.chain === chain).map((w) => `<a class="floor" href="${page(w.id)}"><span>${esc(w.title)}</span><span class="label">${num(w.supply)} ${w.supply === 1 ? 'piece' : 'pieces'}</span></a>`).join('')).join('');
+      $('collect').hidden = false; tones([$('collect')]); return;
+    }
     const picks = $('picks'), floors = $('floors');
     for (const key of ['btc', 'eth']) {
       if (d[key]?.status !== 'ok') continue;
@@ -36,7 +39,7 @@
       floors.insertAdjacentHTML('beforeend', `<h3 class="label">${CHAIN_NAME[key]}</h3>` + cols.map((c) =>
         `<a class="floor" href="${page(c.id)}"><span>${esc(c.title)}</span><b>from ${esc(price(c.listings[0].price, c.listings[0].unit))}</b></a>`).join(''));
     }
-    $('collect').hidden = false;
+    $('collect').hidden = false; tones([$('collect')]);
     if (!picks.children.length) $('none').hidden = false;
   });
 })();

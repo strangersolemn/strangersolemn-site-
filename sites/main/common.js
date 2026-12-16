@@ -2,35 +2,55 @@
 const SITE_ROOT = '../../';
 const CHAINS = { ethereum: 'Ethereum', ordinals: 'Bitcoin', tezos: 'Tezos', solana: 'Solana' };
 
-const media = (u) => (!u ? '' : /^(https?:|data:)/.test(u) ? u : SITE_ROOT + u);
+// Bitcoin pieces are live code and some take minutes to start, so nothing on the site ever loads one:
+// a still cut from our own recording, or ord.net's snapshot when we have no recording.
+const ORD = /^https?:\/\/ordinals\.com\/(?:content|preview)\/([0-9a-f]{64}i\d+)/;
+const media = (u) => {
+  if (!u) return '';
+  const o = ORD.exec(u);
+  if (o) return `https://render.ord.net/v11/snapshots/${o[1]}/512.webp`;
+  return /^(https?:|data:)/.test(u) ? u : SITE_ROOT + u;
+};
+const stillOf = (still, moving) => /^art\/previews\/.+\.mp4$/.test(moving || '')
+  ? SITE_ROOT + moving.replace('art/previews/', 'art/stills/').replace('.loop.mp4', '.mp4').replace('.mp4', '.jpg') : media(still);
 const isVideo = (u) => /\.(mp4|webm|mov)(\?|$)/i.test(u || '');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (a) => (a && a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a || '');
 const num = (n) => Number(n || 0).toLocaleString('en-GB');
 
-// a still that turns into its moving loop once it scrolls into view (and pauses when it leaves)
+// Stills first; a loop starts only once its box has rested on screen, only a handful at a time, and is thrown away when it leaves.
+const MAX_PLAYING = document.querySelector('.tree') ? 16 : matchMedia('(min-width: 760px)').matches ? 12 : 6;
+const onScreen = new Set();
+let settle;
+function playVisible() {
+  const boxes = [...onScreen].filter((b) => b.isConnected);
+  boxes.slice(0, MAX_PLAYING).forEach((box) => {
+    let v = box.querySelector('video');
+    if (!v) {
+      v = document.createElement('video');
+      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true });
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.style.opacity = 0;
+      v.addEventListener('playing', () => { v.style.opacity = 1; }, { once: true });
+      v.src = media(box.dataset.moving);
+      box.appendChild(v);
+    }
+    v.play().catch(() => {});
+  });
+}
 const watcher = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
   for (const e of entries) {
-    const box = e.target, src = box.dataset.moving;
-    let v = box.querySelector('video');
-    if (e.isIntersecting) {
-      if (!v) {
-        v = document.createElement('video');
-        Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, preload: 'none' });
-        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-        v.src = media(src);
-        v.style.opacity = 0;
-        v.addEventListener('playing', () => { v.style.opacity = 1; }, { once: true });
-        box.appendChild(v);
-      }
-      v.play().catch(() => {});
-    } else if (v) v.pause();
+    if (e.isIntersecting) { onScreen.add(e.target); continue; }
+    onScreen.delete(e.target);
+    const v = e.target.querySelector('video');
+    if (v) { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }
   }
-}, { rootMargin: '200px' }) : null;
+  clearTimeout(settle); settle = setTimeout(playVisible, 150);
+}, { threshold: 0.35 }) : null;
 
-// fills a square box with art: still first, the loop over it when on screen
+// fills a box with art: the still, then the loop over it while it is on screen
 function fillArt(box, still, moving, alt = '') {
-  const s = media(still);
+  const s = stillOf(still, moving);
   if (s && !isVideo(s)) {
     const img = document.createElement('img');
     img.loading = 'lazy'; img.decoding = 'async'; img.alt = alt; img.src = s;
@@ -41,11 +61,34 @@ function fillArt(box, still, moving, alt = '') {
   if (m && isVideo(m) && watcher) { box.dataset.moving = m; watcher.observe(box); }
 }
 
+// sections alternate grey, dark, grey, dark
+function tones(list) { [...list].filter((s) => !s.hidden).forEach((s, i) => { s.dataset.tone = i % 2 ? 'dark' : 'grey'; }); }
+
+// light / dark switch, remembered on this device
+(() => {
+  const root = document.documentElement, b = document.createElement('button');
+  b.type = 'button'; b.className = 'theme';
+  const label = () => {
+    const dark = root.dataset.theme === 'dark';
+    b.textContent = dark ? 'Light' : 'Dark'; b.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'}`);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1c1d1f' : '#f1f1f1');
+  };
+  b.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+    label(); dispatchEvent(new Event('themechange'));
+  });
+  label();
+  const nav = document.querySelector('.bar nav');
+  if (nav) nav.appendChild(b);
+  else if (!document.body.classList.contains('room')) { b.classList.add('corner'); document.body.appendChild(b); }
+})();
+
 // where a single piece can be collected
 function pieceUrl(chain, contract, tokenId) {
   if (chain === 'ethereum') return `https://opensea.io/assets/ethereum/${contract}/${tokenId}`;
   if (chain === 'tezos') return `https://objkt.com/tokens/${contract}/${tokenId}`;
-  if (chain === 'ordinals') return `https://magiceden.io/ordinals/item-details/${tokenId}`;
+  if (chain === 'ordinals') return `https://ord.net/inscription/${tokenId}`;
   if (chain === 'solana') return `https://exchange.art/single/${tokenId}`;
   return '#';
 }
@@ -73,9 +116,7 @@ const fmtDate = (iso, withTime) => {
   return withTime ? `${day}, ${d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })} UTC` : day;
 };
 
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) document.querySelectorAll('[data-moving] video').forEach((v) => v.play().catch(() => {}));
-});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) playVisible(); });
 
 // What's for sale right now (ord.net for Bitcoin, OpenSea for Ethereum), from the site's own /api/collect.
 // One request per page view; Vercel caches it for 5 minutes. Resolves to null if it can't be reached.
@@ -86,5 +127,5 @@ function forSale() {
 const price = (p, unit) => `${Number(Number(p).toPrecision(3))} ${unit === 'WETH' ? 'WETH' : unit || ''}`.trim();
 // a listing as a site "piece" row, for listings the site's own data doesn't have a picture for
 const listingPiece = (l, chain) => chain === 'btc'
-  ? [l.token, l.name, '', '', null, 'html', `https://ordinals.com/preview/${l.token}`, '']
-  : [l.token, l.name || `#${l.token}`, l.image || '', l.image || '', null, l.image ? 'still' : 'html', '', l.contract || ''];
+  ? [l.token, l.name, `https://ordinals.com/content/${l.token}`, '', null, 'html', '', '']
+  : [l.token, l.name || `#${l.token}`, l.image || '', l.image || '', null, 'still', '', l.contract || ''];

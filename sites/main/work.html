@@ -4,11 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solemn</title>
-<meta name="theme-color" content="#F4F2EC">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=5">
+<meta name="theme-color" content="#f1f1f1">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"</script>
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=10">
 </head>
 <body>
 <header class="bar">
@@ -17,7 +16,7 @@
     <nav>
       <a href="./" aria-current="page">Work</a>
       <a href="about.html">About</a>
-      <a href="https://discord.gg/3cAwmXFF7u" target="_blank" rel="noopener">Discord</a>
+      <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a>
     </nav>
   </div>
 </header>
@@ -37,9 +36,8 @@
       <div class="hero" id="hero"></div>
       <figcaption class="hero-cap label"><span id="heroCap"></span><span id="heroOpen"></span></figcaption>
     </figure>
+    <div class="facts" id="facts"></div>
   </div>
-
-  <div class="facts six" id="facts"></div>
 
   <section class="sec" id="mintSec" hidden>
     <h2>Mint record <span>on-chain</span></h2>
@@ -73,7 +71,7 @@
 <footer class="foot">
   <div class="wrap label">
     <span>© Solemn · strangersolemn.art</span>
-    <span><a href="https://x.com/strangersolemn" target="_blank" rel="noopener">X</a> · <a href="https://discord.gg/3cAwmXFF7u" target="_blank" rel="noopener">Discord</a> · <a href="about.html">About</a></span>
+    <span><a href="https://x.com/strangersolemn" target="_blank" rel="noopener">X</a> · <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a> · <a href="about.html">About</a></span>
   </div>
 </footer>
 
@@ -86,6 +84,7 @@
     <p class="mint" id="vMint"></p>
     <div class="nav">
       <a class="btn buy" id="vBuy" target="_blank" rel="noopener">Collect</a>
+      <button class="btn" id="vLive" type="button" hidden>Run it live</button>
       <button class="btn" id="vPrev" type="button" aria-label="Previous">←</button>
       <button class="btn" id="vNext" type="button" aria-label="Next">→</button>
     </div>
@@ -93,7 +92,7 @@
 </dialog>
 
 <script src="data/index.js"></script>
-<script src="common.js?v=4"></script>
-<script src="work.js?v=4"></script>
+<script src="common.js?v=10"></script>
+<script src="work.js?v=10"></script>
 </body>
 </html>

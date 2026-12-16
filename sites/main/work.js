@@ -8,7 +8,7 @@
   try { C = await (await fetch(`data/${encodeURIComponent(id)}.json`)).json(); }
   catch { $('page').innerHTML = '<p class="back">That collection isn\'t here. <a href="./">See all work</a>.</p>'; return; }
 
-  const PAGE = 48;
+  const PAGE = 24;
   const chain = CHAINS[C.chain] || C.chain;
   const contractOf = (p) => p[7] || C.contract;
 
@@ -20,7 +20,8 @@
   // links are named by where they go, not by the key they were saved under
   const MARKETS = [['opensea.io', 'OpenSea'], ['objkt.com', 'objkt'], ['magiceden', 'Magic Eden'], ['superrare.com', 'SuperRare'], ['exchange.art', 'Exchange Art'], ['foundation.app', 'Foundation'], ['ord.net', 'ord.net'], ['gamma.io', 'Gamma'], ['teia.art', 'Teia']];
   const market = (u) => (MARKETS.find(([h]) => u.includes(h)) || [])[1];
-  const links = Object.values(C.links || {}).filter(Boolean);
+  const links = [];   // one button per place: no doubles, and never a raw inscription page (they can take minutes to load)
+  for (const u of Object.values(C.links || {})) if (u && !u.includes('ordinals.com') && !links.some((x) => x === u || (market(x) && market(x) === market(u)))) links.push(u);
   if (!links.some(market) && C.contract) {
     if (C.chain === 'ethereum') links.push(`https://opensea.io/assets/ethereum/${C.contract}`);
     if (C.chain === 'tezos') links.push(`https://objkt.com/collection/${C.contract}`);
@@ -46,7 +47,7 @@
   const canWalk = C.pieces.some((p) => p[4] || (p[2] && !/html/.test(p[5])));
   actions.innerHTML = `<a class="btn buy" href="#buy">Collect</a>` +
     (canWalk ? `<a class="btn solid" href="gallery.html?c=${encodeURIComponent(C.id)}">Walk in · 3D</a>` : '') +
-    links.map((u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(linkName(u))} ↗</a>`).join('');
+    links.filter((u) => !market(u)).map((u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(linkName(u))} ↗</a>`).join('');
 
   const cover = C.pieces.find((p) => p[4]) || C.pieces[0];
   if (cover) {
@@ -94,18 +95,9 @@
     b.className = 'tile';
     b.innerHTML = `<div class="pic"></div><div class="cap"><span>${esc(p[1] || '#' + p[0])}</span>${price ? `<span class="price">${price}</span>` : ''}</div>`;
     const pic = b.querySelector('.pic');
-    if (p[4] || !/html/.test(p[5])) fillArt(pic, p[2], p[4], p[1]);
-    else liveFrame(pic, p[6] || p[3]);
+    fillArt(pic, p[2], p[4], p[1]);
     if (!href) b.addEventListener('click', () => openViewer(list, i));
     return b;
-  }
-  // live code pieces with no recorded loop: an iframe, only loaded near the screen
-  function liveFrame(box, src) {
-    const f = document.createElement('iframe');
-    f.loading = 'lazy'; f.src = src; f.title = ''; f.tabIndex = -1;
-    f.setAttribute('sandbox', 'allow-scripts');
-    f.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none';
-    box.appendChild(f);
   }
   function paged(list, grid, moreBtn, size = PAGE) {
     let shown = 0;
@@ -119,7 +111,7 @@
     moreBtn.addEventListener('click', step);
     step();
   }
-  $('workNote').textContent = `${num(C.pieces.length)} ${C.pieces.length === 1 ? 'piece' : 'pieces'}`;
+  $('workNote').textContent = ['the-ord-lot', 'frontrun'].includes(C.id) ? `${num(C.pieces.length)} of ${num(C.supply)} shown` : `${num(C.pieces.length)} ${C.pieces.length === 1 ? 'piece' : 'pieces'}`;
   paged(C.pieces, $('grid'), $('more'));
 
   // ---------- side collections ----------
@@ -148,6 +140,7 @@
     hl.after(b);
   }
   if (!H.length) $('holdSec').hidden = true;
+  tones(document.querySelectorAll('#page > .sec'));
 
   // ---------- for sale ----------
   const listings = $('listings');
@@ -157,13 +150,13 @@
   // Bitcoin (ord.net) and Ethereum (OpenSea): live, cheapest first. Tezos is out — links only.
   const KEY = { ordinals: 'btc', ethereum: 'eth' }[C.chain];
   $('saleCount').textContent = '—';
-  if (!KEY) listings.innerHTML = linksBox('Collect here:');
+  if (!KEY) listings.innerHTML = linksBox('See what is for sale:');
   else {
     $('buyNote').textContent = 'checking…';
     const d = await forSale();
     const col = d?.[KEY]?.status === 'ok' ? d[KEY].collections.find((x) => x.id === C.id) : null;
     $('buyNote').textContent = '';
-    if (!col) listings.innerHTML = linksBox(`Live ${chain} prices aren't connected for this one yet. Collect here:`);
+    if (!col) listings.innerHTML = linksBox('See what is for sale:');
     else if (!col.listings.length) { $('saleCount').textContent = 0; listings.innerHTML = linksBox('Nothing listed right now. Every piece is held.'); }
     else {
       $('saleCount').textContent = num(col.listed ?? col.listings.length);
@@ -195,21 +188,25 @@
     vList = list; vAt = (i + list.length) % list.length;
     const p = list[vAt];
     const art = $('vArt'); art.innerHTML = '';
-    const kind = p[5] || '', anim = p[6];
-    if (anim && /video/.test(kind)) {
+    const img = document.createElement('img');
+    img.alt = p[1]; img.src = stillOf(p[2], p[4]); art.appendChild(img);
+    if (p[4] || /video/.test(p[5])) {
       const v = document.createElement('video');
-      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true, controls: false, poster: media(p[2]) });
-      v.setAttribute('playsinline', ''); v.src = anim; art.appendChild(v); v.play().catch(() => {});
-    } else if (anim && /html/.test(kind)) {
-      const f = document.createElement('iframe');
-      f.src = anim; f.setAttribute('sandbox', 'allow-scripts'); f.title = p[1];
-      art.appendChild(f);
+      Object.assign(v, { muted: true, loop: true, playsInline: true, autoplay: true });
+      v.setAttribute('playsinline', ''); v.src = media(p[4] || p[6]); v.style.opacity = 0;
+      v.addEventListener('playing', () => { v.style.opacity = 1; img.remove(); }, { once: true });
+      art.appendChild(v); v.play().catch(() => {});
     } else {
-      const img = document.createElement('img');
-      img.alt = p[1]; img.src = media(p[2]);
       const full = new Image(); full.onload = () => { if (vList[vAt] === p) img.src = full.src; }; full.src = media(p[3] || p[2]);
-      art.appendChild(img);
     }
+    // the real code only runs if you ask for it; Bitcoin pieces run on ord.net, through Collect
+    const live = $('vLive');
+    live.hidden = !(C.chain === 'ethereum' && p[6] && /html/.test(p[5]));
+    live.onclick = () => {
+      const f = document.createElement('iframe');
+      f.src = p[6]; f.setAttribute('sandbox', 'allow-scripts'); f.title = p[1];
+      art.replaceChildren(f); live.hidden = true;
+    };
     $('vKicker').textContent = `${C.title} · ${vAt + 1} of ${list.length}`;
     $('vTitle').textContent = p[1] || `#${p[0]}`;
     $('vBuy').href = pieceLink(p);

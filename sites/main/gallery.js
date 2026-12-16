@@ -13,6 +13,7 @@ $('leave').href = `work.html?c=${encodeURIComponent(C.id)}`;
 const MAX = 40;
 const hangable = C.pieces.filter((p) => p[4] || (p[2] && !/html/.test(p[5])));
 const P = hangable.slice(0, MAX);
+await document.fonts.load('700 40px "Schibsted Grotesk"').catch(() => {});
 if (P.length) buildRoom();
 else {
   $('loading').textContent = 'This collection runs as live code, so it can\'t hang in 3D yet.';
@@ -21,6 +22,9 @@ else {
 }
 
 function buildRoom() {
+  const DARK = document.documentElement.dataset.theme === 'dark';
+  const K = DARK ? { air: '#1c1d1f', wall: '#2a2c2f', floor: '#1f2022', ceil: '#242528', lamp: '#4a4d52', ink: '#e6e6e7', frame: '#0e0f10', tile: '#3a3c3f' }
+    : { air: '#f1f1f1', wall: '#e9eaeb', floor: '#cfd0d2', ceil: '#f6f6f6', lamp: '#ffffff', ink: '#1d1e20', frame: '#1d1e20', tile: '#dddee0' };
 
   // ---------- the room ----------
   const ROOM_W = 9, ROOM_H = 4.4, GAP = 4.2, START = 5, EYE = 1.6;
@@ -32,15 +36,15 @@ function buildRoom() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#F4F2EC');
-  scene.fog = new THREE.Fog('#F4F2EC', 10, 34);
+  scene.background = new THREE.Color(K.air);
+  scene.fog = new THREE.Fog(K.air, 10, 34);
   const camera = new THREE.PerspectiveCamera(60, 1, 0.05, 200);
   camera.rotation.order = 'YXZ';
 
   // flat paper tones (no lighting maths): walls, a slightly darker floor, a brighter ceiling; the fog gives the depth
-  const paper = new THREE.MeshBasicMaterial({ color: '#EEEBE3' });
-  const floorMat = new THREE.MeshBasicMaterial({ color: '#DAD5C9' });
-  const ceilMat = new THREE.MeshBasicMaterial({ color: '#F7F6F1' });
+  const paper = new THREE.MeshBasicMaterial({ color: K.wall });
+  const floorMat = new THREE.MeshBasicMaterial({ color: K.floor });
+  const ceilMat = new THREE.MeshBasicMaterial({ color: K.ceil });
   function plane(w, h, mat, pos, rot) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     m.position.set(...pos); m.rotation.set(...rot);
@@ -54,10 +58,10 @@ function buildRoom() {
   plane(ROOM_W, ROOM_H, paper, [0, ROOM_H / 2, -ROOM_L + 1.5], [0, 0, 0]);
   plane(ROOM_W, ROOM_H, paper, [0, ROOM_H / 2, 1.5], [0, Math.PI, 0]);
   // a strip of ceiling lights down the middle, so the room reads as a gallery
-  const lampMat = new THREE.MeshBasicMaterial({ color: '#E2DED4' });
+  const lampMat = new THREE.MeshBasicMaterial({ color: K.lamp });
   for (let z = -1; z > -ROOM_L + 2; z -= 3) plane(0.5, 2, lampMat, [0, ROOM_H - 0.01, z], [Math.PI / 2, 0, 0]);
   // the floor line where wall meets floor
-  const skirt = new THREE.MeshBasicMaterial({ color: '#121110' });
+  const skirt = new THREE.MeshBasicMaterial({ color: K.ink });
   for (const s of [-1, 1]) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.02, ROOM_L), skirt);
     m.position.set(s * (ROOM_W / 2 - 0.01), 0.01, midZ); scene.add(m);
@@ -68,13 +72,13 @@ function buildRoom() {
     const k = 256, c = document.createElement('canvas');
     c.width = w * k; c.height = h * k;
     const g = c.getContext('2d');
-    g.fillStyle = '#EEEBE3'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#121110'; g.textBaseline = 'top';
+    g.fillStyle = K.wall; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = K.ink; g.textBaseline = 'top';
     let y = 0;
     const pad = (opts.pad || 0) * k;
     for (const [txt, size, font] of lines) {
       let px = size * k;
-      const set = () => { g.font = `${font || '700'} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`; };
+      const set = () => { g.font = `${font || '700'} ${px}px "Schibsted Grotesk", "Helvetica Neue", sans-serif`; };
       set();
       while (px > 8 && g.measureText(txt).width > c.width - pad * 2) { px *= 0.92; set(); }   // shrink long titles to fit
       g.fillText(txt, pad, y * k);
@@ -97,8 +101,8 @@ function buildRoom() {
     const group = new THREE.Group();
     group.position.set(x, 1.75, z);
     group.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.04), new THREE.MeshBasicMaterial({ color: '#121110' }));
-    const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#e9e6de' }));
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.04), new THREE.MeshBasicMaterial({ color: K.frame }));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: K.tile }));
     art.position.z = 0.025;
     group.add(frame, art);
     const label = textPlane([[p[1] || `#${p[0]}`, 0.13], [`${i + 1} / ${P.length}`, 0.09, '500 ']], 2.4, 0.36);
@@ -126,7 +130,7 @@ function buildRoom() {
       art.material = new THREE.MeshBasicMaterial({ map: t });
       item.video = v;
     } else {
-      loader.load(media(p[2]), (t) => {
+      loader.load(stillOf(p[2], p[4]), (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         art.material = new THREE.MeshBasicMaterial({ map: t });
         fit(t.image.width || 1, t.image.height || 1);

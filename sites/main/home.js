@@ -6,14 +6,16 @@
 
   // links that aren't a collection page on this site, shown in their chain's group
   const EXTRA = [
-    { chain: 'ordinals', title: 'Trollbox', sub: 'Live on Bitcoin', url: 'https://trollbox.strangersolemn.art/' },
-    { chain: 'ethereum', title: 'SuperRare', sub: '1/1s & editions', url: 'https://superrare.com/strangersolemn', first: true },
+    { chain: 'ordinals', title: 'Trollbox', sub: 'Live on Bitcoin', url: 'https://trollbox.strangersolemn.art/', mini: 'trollbox', first: true },
+    { chain: 'ordinals', title: 'Strange TV', sub: 'The channel, live on Bitcoin', url: 'https://strangetv.strangersolemn.art/', mini: 'strange-tv', first: true },
+    { chain: 'ethereum', title: 'SuperRare', sub: '1/1s & editions', url: 'https://superrare.com/strangersolemn', mini: 'one-of-one-originals', first: true },
   ];
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
   const SHOWN = W.filter((w) => w.chain !== 'tezos');
+  const NO_CLIP = ['pepe-parrots', 'ordinal-party', 'glitch-pack', 'strange-occurances', 'strangers-pets'];   // no recording yet
   const ORDER = ['ordinals', 'ethereum', 'solana'];
 
-  $('stats').textContent = `Manchester · on-chain since 2021 · ${SHOWN.length} collections · ${num(T.collectors)} collectors`;
+  $('stats').textContent = `Manchester · since 2021 · ${num(T.collectors)} collectors`;
 
   function button(w) {
     const a = document.createElement('a');
@@ -24,8 +26,9 @@
     const sub = external ? w.sub
       : [w.year, w.supply ? `${num(w.supply)} ${w.supply === 1 ? 'piece' : 'pieces'}` : '', w.family ? `+${w.family} side collections` : ''].filter(Boolean).join(' · ');
     a.innerHTML = `<span class="thumb"></span><span><b>${esc(w.title)}</b><span class="label" data-sub="${esc(w.id || '')}">${esc(sub)}</span></span><span class="go" aria-hidden="true">${external ? '↗' : '→'}</span>`;
-    if (external) a.querySelector('.thumb').classList.add('empty-thumb');
-    else fillArt(a.querySelector('.thumb'), w.cover.still, w.cover.moving, w.title);
+    const t = a.querySelector('.thumb'), mini = external ? w.mini : w.id;
+    if (!mini) t.classList.add('empty-thumb');
+    else fillArt(t, `art/mini/${mini}.jpg`, NO_CLIP.includes(mini) ? '' : `art/mini/${mini}.mp4`);
     return a;
   }
 
@@ -39,12 +42,13 @@
     for (const [name, works, extra] of groups) {
       const sec = document.createElement('section');
       sec.className = 'tree-sec';
-      sec.innerHTML = `<h2 class="label">${esc(name)}</h2>`;
+      sec.innerHTML = `<h2>${esc(name)}</h2>`;
       extra.filter((e) => e.first).forEach((e) => sec.appendChild(button(e)));
       works.forEach((w) => sec.appendChild(button(w)));
       extra.filter((e) => !e.first).forEach((e) => sec.appendChild(button(e)));
       box.appendChild(sec);
     }
+    tones(document.querySelectorAll('.tree-sec'));
     liveFrontrun();
   }
   document.querySelectorAll('.view .chip').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));

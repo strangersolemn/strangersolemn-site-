@@ -5,42 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>strangersolemn — Glitch, Code, Music</title>
 <meta name="description" content="Every collection by Solemn (strangersolemn), digital artist from Manchester, on Bitcoin, Ethereum, Tezos and Solana since 2021.">
-<meta name="theme-color" content="#F4F2EC">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css?v=5">
+<meta name="theme-color" content="#f1f1f1">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"</script>
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=10">
 </head>
 <body>
 <main class="tree">
   <header class="me">
-    <img class="avatar" src="https://ugc.production.linktr.ee/dkKn4megS1CyZFONCnkW_3zdsj7EE8LiPR6q1?io=true&size=avatar-v3_0" alt="Solemn" width="96" height="96">
+    <img class="avatar" src="avatar.jpg" alt="Solemn" width="88" height="88">
     <h1>@strangersolemn</h1>
     <p class="tag">Glitch | Code | Music</p>
     <p class="label" id="stats">Manchester · on-chain since 2021</p>
     <nav class="socials label">
-      <a class="collect-link" href="collect.html">Collect</a>
-      <a href="lab.html">The Lab</a>
+      <a href="collect.html">Collect</a>
       <a href="about.html">About</a>
       <a href="https://instagram.com/strangersolemn" target="_blank" rel="noopener">Instagram</a>
       <a href="https://x.com/strangersolemn" target="_blank" rel="noopener">X</a>
-      <a href="https://discord.gg/3cAwmXFF7u" target="_blank" rel="noopener">Discord</a>
+      <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a>
     </nav>
+    <a class="lab-link" href="../strange-labs/"><span>Strange Labs<small>My tools, running on Bitcoin</small></span><span aria-hidden="true">→</span></a>
+    <div class="view" role="group" aria-label="Order the work">
+      <button class="chip" type="button" data-view="chain" aria-pressed="true">By chain</button>
+      <button class="chip" type="button" data-view="year" aria-pressed="false">By year</button>
+    </div>
   </header>
-
-  <div class="view" role="group" aria-label="Order the work">
-    <button class="chip" type="button" data-view="chain" aria-pressed="true">By chain</button>
-    <button class="chip" type="button" data-view="year" aria-pressed="false">By year</button>
-  </div>
 
   <div id="links"></div>
 
   <section class="tree-sec">
-    <h2 class="label">Articles &amp; interviews</h2>
+    <h2>Interviews &amp; articles</h2>
     <a class="link" href="https://www.youtube.com/watch?v=dUvvKybClIE&amp;t=2237s" target="_blank" rel="noopener">
       <span class="thumb empty-thumb" aria-hidden="true">▶</span>
       <span><b>Interview with E3 Digital</b><span class="label">Video</span></span>
       <span class="go" aria-hidden="true">↗</span>
+    </a>
+    <a class="link" href="../../articles.html">
+      <span class="thumb empty-thumb" aria-hidden="true">¶</span>
+      <span><b>From the Studio to the Script</b><span class="label">Article</span></span>
+      <span class="go" aria-hidden="true">→</span>
     </a>
   </section>
 </main>
@@ -48,7 +51,7 @@
 <footer class="foot tree-foot label">© Solemn · strangersolemn.art</footer>
 
 <script src="data/index.js"></script>
-<script src="common.js?v=4"></script>
-<script src="home.js?v=5"></script>
+<script src="common.js?v=10"></script>
+<script src="home.js?v=10"></script>
 </body>
 </html>
