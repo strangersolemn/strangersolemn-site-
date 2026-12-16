@@ -86,15 +86,15 @@
     $('record').innerHTML = rows.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${v}</dd></div>`).join('');
   }
 
-  // pieces that can be bought right here (Ethereum, priced in ETH), filled in once live prices arrive
+  // Ethereum pieces for sale, filled in once live prices arrive
   const forBuy = new Map(), dlg = $('viewer');
   let vList = C.pieces, vAt = 0;
-  const buyPiece = (p, l) => openBuy({ title: p[1] || `#${p[0]}`, collection: C.title, still: p[2], moving: p[4], l });
+  const buyPiece = (p, l) => buyHere({ title: p[1] || `#${p[0]}`, collection: C.title, still: p[2], moving: p[4], l });
   function buyButton(p) {
     const a = $('vBuy'), l = forBuy.get(`${(contractOf(p) || '').toLowerCase()}/${p[0]}`);
     a.href = l ? l.url : pieceLink(p);
-    a.textContent = l ? `Buy · ${price(l.price, l.unit)}` : 'Collect';
-    a.onclick = l ? (e) => { e.preventDefault(); buyPiece(p, l); } : null;
+    a.textContent = l ? `Buy · ${price(l.price, l.unit)}${l.buy ? '' : ' ↗'}` : 'Collect';
+    a.onclick = l?.buy ? (e) => { e.preventDefault(); buyPiece(p, l); } : null;
   }
 
   // ---------- grid of pieces ----------
@@ -182,7 +182,7 @@
       });
       rows.forEach(([list, i, l]) => {
         const p = list[i];
-        if (l.buy) forBuy.set(`${contractOf(p).toLowerCase()}/${p[0]}`, l);
+        if (KEY === 'eth') forBuy.set(`${contractOf(p).toLowerCase()}/${p[0]}`, l);
         g.appendChild(tile(list, i, price(l.price, l.unit), l.url, l.buy && (() => buyPiece(p, l))));
       });
       if (dlg.open) buyButton(vList[vAt]);

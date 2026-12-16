@@ -131,6 +131,12 @@ let saleReq;
 function forSale() {
   return (saleReq ||= fetch(`${SITE_ROOT}api/collect`).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 }
+// Buying without leaving the site is off unless BUY_ON_SITE=on in Vercel (MetaMask flagged the test link, 16 Dec 2026).
+// While it's off no listing carries l.buy, every Buy button opens the piece on OpenSea, and no wallet code is loaded.
+let buyReq;
+const buyHere = (o) => (buyReq ||= new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = 'buy.js?v=21'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+})).then(() => openBuy(o)).catch(() => { location.href = o.l.url; });
 const price = (p, unit) => `${Number(Number(p).toPrecision(3))} ${unit === 'WETH' ? 'WETH' : unit || ''}`.trim();
 // a listing as a site "piece" row, for listings the site's own data doesn't have a picture for
 const listingPiece = (l, chain) => chain === 'btc'

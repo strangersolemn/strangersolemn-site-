@@ -43,7 +43,7 @@ for (let i = 0; i < 400 && Object.values(seen).reduce((a, b) => a + b, 0) < 12; 
 console.log('real sales re-encoded:', seen);
 
 // the handler, with OpenSea pretended
-process.env.OPENSEA_API_KEY = 'test';
+process.env.OPENSEA_API_KEY = 'test'; process.env.BUY_ON_SITE = 'on';
 const C = '0xf8c20abd9c233a9de999c2ac6f1628df3f64efb0', B = '0x' + 'ab'.repeat(20), Z = '0x' + '00'.repeat(20), Z32 = '0x' + '00'.repeat(32);
 const good = () => ({ chain: 1, to: SP, value: '1000', function: 'fulfillAdvancedOrder(x)', calldata_suffix: '0x360c6ebe', input_data: { advancedOrder: { numerator: 1, denominator: 1, signature: '0x1234', extraData: '0x',
   parameters: { offerer: Z, zone: Z, offer: [{ itemType: 2, token: C, identifierOrCriteria: '7', startAmount: '1', endAmount: '1' }], consideration: [], orderType: 0, startTime: '1', endTime: '2', zoneHash: Z32, salt: '5', conduitKey: Z32, totalOriginalConsiderationItems: 0 } },
@@ -63,4 +63,5 @@ for (const [n, f, e] of bad) assert.equal((await call(f)).j.error, e, n);
 assert.equal((await call(undefined, { contract: B })).j.error, 'not-mine');
 assert.equal((await call(undefined, {}, 400)).j.error, 'gone');
 assert.equal((await call(undefined, {}, 429)).j.error, 'busy');
+process.env.BUY_ON_SITE = ''; assert.equal((await call()).j.error, 'off');
 console.log('handler ok');

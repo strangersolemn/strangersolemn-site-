@@ -13,6 +13,7 @@ export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   const no = (status, code) => res.status(status).json({ error: code });
   if (req.method !== 'POST') return no(405, 'post-only');
+  if (process.env.BUY_ON_SITE !== 'on') return no(503, 'off');
   const key = (process.env.OPENSEA_API_KEY || process.env.OpenseaAPI);
   if (!key) return no(503, 'not-configured');
   const origin = req.headers?.origin, host = req.headers?.['x-forwarded-host'] || req.headers?.host;

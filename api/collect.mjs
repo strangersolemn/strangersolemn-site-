@@ -101,7 +101,7 @@ async function ethereum() {
         price: Number(c.value) / 10 ** (c.decimals ?? 18), unit: c.currency || 'ETH',
         url: `https://opensea.io/item/ethereum/${item.token}/${item.identifierOrCriteria}`,
         // what /api/buy needs. Only plain-ETH, single-piece listings can be bought on the site; the rest link to OpenSea
-        ...(c.currency === 'ETH' && l.order_hash && l.protocol_data?.parameters?.offer?.length === 1 && String(item.startAmount ?? 1) === '1'
+        ...(process.env.BUY_ON_SITE === 'on' && c.currency === 'ETH' && l.order_hash && l.protocol_data?.parameters?.offer?.length === 1 && String(item.startAmount ?? 1) === '1'
           ? { buy: { hash: l.order_hash, protocol: l.protocol_address, wei: String(c.value) } } : {}),
       };
     }).sort((a, b) => a.price - b.price);

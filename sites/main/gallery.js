@@ -248,7 +248,7 @@ function build() {
   // ---------- the strip at the bottom ----------
   const prices = new Map();
   if (!HALL && C.chain === 'ethereum') forSale().then((d) => {
-    for (const l of (d?.eth?.collections || []).find((c) => c.id === C.id)?.listings || []) if (l.buy) prices.set(`${l.contract}/${l.token}`, l);
+    for (const l of (d?.eth?.collections || []).find((c) => c.id === C.id)?.listings || []) prices.set(`${l.contract}/${l.token}`, l);
     panel();
   });
   function panel() {
@@ -260,9 +260,9 @@ function build() {
     $('pCount').textContent = p[8] || `${at + 1} of ${P.length}`; $('pTitle').textContent = p[1] || `#${p[0]}`;
     if (HALL) { b.textContent = 'Go in'; b.href = `gallery.html?c=${encodeURIComponent(p[0])}`; b.removeAttribute('target'); return; }
     const l = prices.get(`${(p[7] || C.contract || '').toLowerCase()}/${p[0]}`);
-    b.textContent = l ? `Buy · ${price(l.price, l.unit)}` : 'Collect';
+    b.textContent = l ? `Buy · ${price(l.price, l.unit)}${l.buy ? '' : ' ↗'}` : 'Collect';
     b.href = l ? l.url : p[0] ? pieceUrl(C.chain, p[7] || C.contract, p[0]) : `work.html?c=${encodeURIComponent(C.id)}#buy`; b.target = '_blank';
-    if (l) b.onclick = (e) => { e.preventDefault(); openBuy({ title: p[1], collection: C.title, still: p[2], moving: p[4], l }); };
+    if (l?.buy) b.onclick = (e) => { e.preventDefault(); buyHere({ title: p[1], collection: C.title, still: p[2], moving: p[4], l }); };
   }
 
   // ---------- controls: drag to look, tap a piece or the floor, arrows, WASD, wheel ----------
