@@ -1,28 +1,23 @@
-/* strangersolemn.art — greys only. The art is the only colour. Light and dark; sections alternate grey / dark. */
+/* strangersolemn.art — greys only. The art is the only colour. Light and dark; sections alternate between two close greys. */
 @font-face { font-family: "Schibsted Grotesk"; src: url(fonts/schibsted-grotesk.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
 
 :root {
   --paper: #f1f1f1; --raise: #ffffff; --ink: #1d1e20; --body: #3f4144; --dim: #696c70; --faint: #a9abae; --line: #d3d4d6; --tile: #dddee0;
-  --band: #dfe0e2;
+  --band: #e8e8ea;
   --accent: var(--ink);
   --text: "Schibsted Grotesk", "Helvetica Neue", Helvetica, sans-serif;
   --label: var(--text);
   --gutter: 18px; --max: 1120px;
   color-scheme: light;
 }
-/* a dark section on the light site */
-[data-tone="dark"] {
-  --paper: #2b2c2f; --raise: #37393c; --ink: #eeeeef; --body: #c9cacc; --dim: #a2a4a8; --faint: #74767a; --line: #44464a; --tile: #3a3c3f;
-  color-scheme: dark;
-}
-[data-tone="grey"] { --paper: var(--band); --line: #c3c5c8; --tile: #cfd1d3; --dim: #5d6064; --raise: #ebecee; }
+/* every other section sits on a slightly deeper grey; boxes are white. No dark sections on the light site. */
+[data-tone="grey"] { --paper: var(--band); --tile: #d9dadc; --dim: #626569; }
 /* the whole site in dark: the sections still alternate, just closer together */
 :root[data-theme="dark"] {
   --paper: #1c1d1f; --raise: #2b2c2f; --ink: #ededee; --body: #c4c5c8; --dim: #999ca0; --faint: #6b6e72; --line: #37393c; --tile: #2c2e31;
   --band: #232427; color-scheme: dark;
 }
-:root[data-theme="dark"] [data-tone="grey"] { --line: #3a3c40; --tile: #303236; --dim: #9c9fa3; --raise: #2e3033; }
-:root[data-theme="dark"] [data-tone="dark"] { --paper: #323438; --raise: #3e4044; --line: #4b4e53; --tile: #42454a; --dim: #aaacb0; }
+:root[data-theme="dark"] [data-tone="grey"] { --tile: #303236; --dim: #9c9fa3; --raise: #2e3033; }
 @media (min-width: 760px) { :root { --gutter: 32px; } }
 
 * { box-sizing: border-box; }
@@ -53,7 +48,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- home: the link list ---------- */
 .tree { max-width: 560px; margin: 0 auto; padding: 0 var(--gutter); }
-.me { text-align: center; padding: 46px 0 30px; }
+.me { text-align: center; padding: 46px 0 16px; }
 .avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; margin: 0 auto 12px; background: var(--tile); }
 .me h1 { font-size: 18px; margin: 0; font-weight: 600; }
 .me .tag { margin: 2px 0 8px; font-size: 14.5px; color: var(--body); }
@@ -64,14 +59,7 @@ button { font: inherit; color: inherit; }
 .view { display: flex; justify-content: center; gap: 6px; margin: 22px 0 0; }
 .chip { flex: none; border: 1px solid var(--line); background: none; padding: 8px 13px; border-radius: 99px; cursor: pointer; font-size: 12.5px; line-height: 1; color: var(--dim); }
 .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
-/* the Lab keeps its own look, on its own button only */
-.lab-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 0; padding: 12px 14px; text-align: left; text-decoration: none;
-  background: #0f1012; color: #f5a623; border: 1px solid #f5a623; font: 13px/1.35 ui-monospace, Menlo, monospace; }
-.lab-link small { display: block; font-size: 11.5px; color: #b9b3a6; }
-.lab-link:hover { background: #f5a623; color: #0f1012; }
-.lab-link:hover small { color: #0f1012; }
-
-.tree-sec { padding: 30px 0 34px; }
+.tree-sec { padding: 14px 0 16px; }
 .tree-sec > h2 { text-align: center; margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--ink); }
 .link { display: grid; grid-template-columns: 48px minmax(0, 1fr) 20px; gap: 12px; align-items: center; min-height: 60px;
   padding: 6px 12px 6px 6px; margin-bottom: 7px; background: var(--raise); border: 1px solid transparent; text-decoration: none; transition: border-color .15s; }
@@ -209,3 +197,4 @@ button { font: inherit; color: inherit; }
 @keyframes drift { from { transform: translateY(-7%); } to { transform: translateY(7%); } }
 @keyframes lift { from { transform: translateY(12px); } to { transform: translateY(-12px); } }
 @keyframes sink { to { transform: translateY(36px); } }
+@media (max-width: 430px) { .socials { gap: 6px 10px; } .socials a { font-size: 13px; } }

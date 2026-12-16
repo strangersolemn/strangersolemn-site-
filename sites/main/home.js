@@ -48,7 +48,6 @@
       extra.filter((e) => !e.first).forEach((e) => sec.appendChild(button(e)));
       box.appendChild(sec);
     }
-    tones(document.querySelectorAll('.tree-sec'));
     liveFrontrun();
   }
   document.querySelectorAll('.view .chip').forEach((b) => b.addEventListener('click', () => show(b.dataset.view)));

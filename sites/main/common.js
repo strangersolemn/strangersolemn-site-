@@ -61,8 +61,8 @@ function fillArt(box, still, moving, alt = '') {
   if (m && isVideo(m) && watcher) { box.dataset.moving = m; watcher.observe(box); }
 }
 
-// sections alternate grey, dark, grey, dark
-function tones(list) { [...list].filter((s) => !s.hidden).forEach((s, i) => { s.dataset.tone = i % 2 ? 'dark' : 'grey'; }); }
+// on collection pages every other section sits on a slightly deeper grey
+function tones(list) { [...list].filter((s) => !s.hidden).forEach((s, i) => { if (i % 2 === 0) s.dataset.tone = 'grey'; }); }
 
 // light / dark switch, remembered on this device
 (() => {
