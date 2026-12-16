@@ -14,6 +14,7 @@
     } catch {}
     p ||= listingPiece(l, key);
     fillArt(box, p[2], p[4], p[1]);
+    return p;
   }
   forSale().then((d) => {
     if (!d || !['btc', 'eth'].some((k) => d[k]?.status === 'ok')) {   // no live prices: still a useful list
@@ -34,7 +35,8 @@
       a.innerHTML = `<span class="pic"></span><span class="label">Cheapest on ${CHAIN_NAME[key]}</span>` +
         `<b>${esc(l.name || col.title)}</b><span class="sub">${esc(col.title)} · ${esc(col.market)}</span>` +
         `<span class="btn buy">Buy · ${esc(price(l.price, l.unit))} ↗</span>`;
-      pic(a.querySelector('.pic'), l, key, col.id);
+      const art = pic(a.querySelector('.pic'), l, key, col.id);
+      if (l.buy) { a.querySelector('.btn').textContent = `Buy · ${price(l.price, l.unit)}`; a.addEventListener('click', async (e) => { e.preventDefault(); const p = await art; openBuy({ title: p[1] || l.name, collection: col.title, still: p[2], moving: p[4], l }); }); }
       picks.appendChild(a);
       floors.insertAdjacentHTML('beforeend', `<h3 class="label">${CHAIN_NAME[key]}</h3>` + cols.map((c) =>
         `<a class="floor" href="${page(c.id)}"><span>${esc(c.title)}</span><b>from ${esc(price(c.listings[0].price, c.listings[0].unit))}</b></a>`).join(''));

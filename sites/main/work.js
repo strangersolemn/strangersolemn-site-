@@ -13,7 +13,7 @@
   const contractOf = (p) => p[7] || C.contract;
 
   // ---------- links for a piece / the collection ----------
-  const pieceLink = (p) => pieceUrl(C.chain, contractOf(p), p[0]);
+  const pieceLink = (p) => p[0] ? pieceUrl(C.chain, contractOf(p), p[0]) : links.find(market) || '#buy';
   const addrLink = (a) => C.chain === 'ethereum' ? `https://etherscan.io/address/${a}`
     : C.chain === 'tezos' ? `https://objkt.com/profile/${a}`
     : C.chain === 'ordinals' ? `https://ordiscan.com/address/${a}` : '#';
@@ -86,17 +86,29 @@
     $('record').innerHTML = rows.map(([k, v]) => `<div><dt class="label">${k}</dt><dd>${v}</dd></div>`).join('');
   }
 
+  // pieces that can be bought right here (Ethereum, priced in ETH), filled in once live prices arrive
+  const forBuy = new Map(), dlg = $('viewer');
+  let vList = C.pieces, vAt = 0;
+  const buyPiece = (p, l) => openBuy({ title: p[1] || `#${p[0]}`, collection: C.title, still: p[2], moving: p[4], l });
+  function buyButton(p) {
+    const a = $('vBuy'), l = forBuy.get(`${(contractOf(p) || '').toLowerCase()}/${p[0]}`);
+    a.href = l ? l.url : pieceLink(p);
+    a.textContent = l ? `Buy · ${price(l.price, l.unit)}` : 'Collect';
+    a.onclick = l ? (e) => { e.preventDefault(); buyPiece(p, l); } : null;
+  }
+
   // ---------- grid of pieces ----------
   // href: a for-sale tile goes straight to the listing instead of opening the viewer
-  function tile(list, i, price, href) {
+  function tile(list, i, price, href, onBuy) {
     const p = list[i];
+    if (onBuy) href = '';
     const b = document.createElement(href ? 'a' : 'button');
     if (href) { b.href = href; b.target = '_blank'; b.rel = 'noopener'; } else b.type = 'button';
     b.className = 'tile';
     b.innerHTML = `<div class="pic"></div><div class="cap"><span>${esc(p[1] || '#' + p[0])}</span>${price ? `<span class="price">${price}</span>` : ''}</div>`;
     const pic = b.querySelector('.pic');
     fillArt(pic, p[2], p[4], p[1]);
-    if (!href) b.addEventListener('click', () => openViewer(list, i));
+    if (!href) b.addEventListener('click', onBuy || (() => openViewer(list, i)));
     return b;
   }
   function paged(list, grid, moreBtn, size = PAGE) {
@@ -166,7 +178,12 @@
         const i = C.pieces.findIndex((p) => p[0] && String(p[0]) === l.token && (!l.contract || !p[7] || p[7].toLowerCase() === l.contract));
         return i >= 0 ? [C.pieces, i, l] : [[listingPiece(l, KEY)], 0, l];
       });
-      rows.forEach(([list, i, l]) => g.appendChild(tile(list, i, price(l.price, l.unit), l.url)));
+      rows.forEach(([list, i, l]) => {
+        const p = list[i];
+        if (l.buy) forBuy.set(`${contractOf(p).toLowerCase()}/${p[0]}`, l);
+        g.appendChild(tile(list, i, price(l.price, l.unit), l.url, l.buy && (() => buyPiece(p, l))));
+      });
+      if (dlg.open) buyButton(vList[vAt]);
       listings.appendChild(g);
       const all = document.createElement('a');
       all.className = 'btn sale-all'; all.href = col.url; all.target = '_blank'; all.rel = 'noopener';
@@ -182,8 +199,6 @@
     (older ? `<a href="work.html?c=${older.id}"><span class="label">Older →</span><b>${esc(older.title)}</b></a>` : '<span></span>');
 
   // ---------- viewer: full quality, any list ----------
-  const dlg = $('viewer');
-  let vList = C.pieces, vAt = 0;
   function openViewer(list, i) {
     vList = list; vAt = (i + list.length) % list.length;
     const p = list[vAt];
@@ -209,7 +224,7 @@
     };
     $('vKicker').textContent = `${C.title} · ${vAt + 1} of ${list.length}`;
     $('vTitle').textContent = p[1] || `#${p[0]}`;
-    $('vBuy').href = pieceLink(p);
+    buyButton(p);
     $('vMint').textContent = '';
     if (C.chain === 'ethereum') pieceMint(p);
     if (!dlg.open) dlg.showModal();

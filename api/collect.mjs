@@ -4,7 +4,8 @@
 // The site keeps a small "reader" wallet for that — its private key is the Vercel env ORDNET_READER_KEY
 // (made by scripts/ordnet-wallet.mjs). It only ever signs ord.net's sign-in message; it never spends.
 // OpenSea needs OPENSEA_API_KEY. Either missing → that chain says "not-configured" and the page falls back
-// to plain marketplace links. Results are cached at Vercel's edge for 5 minutes.
+// to plain marketplace links. Results are cached at Vercel's edge for 15 minutes
+// (OpenSea's free key allows about 600 reads an hour); /api/buy always checks the price again live.
 import { signSimple, taprootAddress } from './_lib/bip322.mjs';
 import MARKETS from './_markets.mjs';
 
@@ -90,20 +91,24 @@ async function ethereum() {
     const base = { id: m.id, title: m.title, parent: m.parent, market: 'OpenSea', url: slug ? `https://opensea.io/collection/${slug}` : '' };
     if (!slug) return { ...base, listings: [] };
     const r = await json(`${OS}/listings/collection/${slug}/best?limit=${PER}`, { headers: h });
-    const listings = (r.listings || []).map((l) => {
+    const listings = (r.listings || []).filter((l) => !l.status || l.status === 'ACTIVE').map((l) => {
       const c = l.price?.current || {};
       const item = l.protocol_data?.parameters?.offer?.[0] || {};
       return {
         token: String(item.identifierOrCriteria ?? ''), contract: (item.token || '').toLowerCase(),
         price: Number(c.value) / 10 ** (c.decimals ?? 18), unit: c.currency || 'ETH',
         url: `https://opensea.io/item/ethereum/${item.token}/${item.identifierOrCriteria}`,
+        // what /api/buy needs. Only plain-ETH, single-piece listings can be bought on the site; the rest link to OpenSea
+        ...(c.currency === 'ETH' && l.order_hash && l.protocol_data?.parameters?.offer?.length === 1 && String(item.startAmount ?? 1) === '1'
+          ? { buy: { hash: l.order_hash, protocol: l.protocol_address, wei: String(c.value) } } : {}),
       };
     }).sort((a, b) => a.price - b.price);
     // name + picture for the cheapest one, so a card can show it without the site's own data
-    if (listings[0]?.contract) {
-      const nft = await json(`${OS}/chain/ethereum/contract/${listings[0].contract}/nfts/${listings[0].token}`, { headers: h }).then((x) => x.nft).catch(() => null);
-      if (nft) Object.assign(listings[0], { name: nft.name, image: nft.display_image_url || nft.image_url });
-    }
+    // (all of them for FRONTRUN: the site only holds samples of it)
+    await pool(listings.slice(0, m.id === 'frontrun' ? PER : 1).filter((l) => l.contract), 2, async (l) => {
+      const nft = (await json(`${OS}/chain/ethereum/contract/${l.contract}/nfts/${l.token}`, { headers: h })).nft;
+      if (nft) Object.assign(l, { name: nft.name, image: nft.display_image_url || nft.image_url });
+    });
     return { ...base, floor: listings[0]?.price ?? null, listings };
   });
 }
@@ -115,6 +120,6 @@ async function chain(fn) {
 
 export default async function handler(req, res) {
   const [btc, eth] = await Promise.all([chain(bitcoin), chain(ethereum)]);
-  res.setHeader('cache-control', 'public, s-maxage=300, stale-while-revalidate=900');
+  res.setHeader('cache-control', 'public, s-maxage=900, stale-while-revalidate=3600');
   res.status(200).json({ updated: new Date().toISOString(), btc, eth });
 }
