@@ -31,7 +31,11 @@ export default async function handler(req, res) {
       body: JSON.stringify({ listing: { hash, chain: 'ethereum', protocol_address: protocol }, fulfiller: { address: buyer } }),
     });
     if (r.status === 429) return no(429, 'busy');
-    if (!r.ok) { console.error('opensea', r.status, (await r.text()).slice(0, 300)); return no(r.status < 500 ? 409 : 502, r.status < 500 ? 'gone' : 'opensea-down'); }
+    if (!r.ok) {
+      const why = (await r.text()).slice(0, 300); console.error('opensea', r.status, why);
+      if (/can not perform trading|cannot perform trading/i.test(why)) return no(403, 'blocked-wallet');
+      return no(r.status < 500 ? 409 : 502, r.status < 500 ? 'gone' : 'opensea-down');
+    }
     j = await r.json();
   } catch (e) { console.error(e); return no(502, 'opensea-down'); }
 

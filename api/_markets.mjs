@@ -188,7 +188,7 @@ export default [
   "id": "strangers-pets",
   "title": "Strangers Pets",
   "chain": "eth",
-  "slug": "strangers-pets",
+  "slug": "",
   "contract": "0xc889BF115317b968eeC1Ebb1Ad9349eBa0b4761e",
   "parent": "strangersnft"
  },

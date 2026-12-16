@@ -169,7 +169,7 @@
     const d = await forSale();
     const col = d?.[KEY]?.status === 'ok' ? d[KEY].collections.find((x) => x.id === C.id) : null;
     $('buyNote').textContent = '';
-    if (!col) listings.innerHTML = linksBox('See what is for sale:');
+    if (!col || col.error) listings.innerHTML = linksBox('See what is for sale:');
     else if (!col.listings.length) { $('saleCount').textContent = 0; listings.innerHTML = linksBox('Nothing listed right now. Every piece is held.'); }
     else {
       $('saleCount').textContent = num(col.listed ?? col.listings.length);

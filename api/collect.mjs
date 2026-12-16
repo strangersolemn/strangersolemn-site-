@@ -87,11 +87,13 @@ async function ethereum() {
   if (!key) throw Object.assign(new Error('not-configured'), { code: 'not-configured' });
   const h = { 'x-api-key': key };
   return pool(MARKETS.filter((m) => m.chain === 'eth'), 3, async (m) => {
-    const slug = await slugFor(m, h);
+    const slug = await slugFor(m, h).catch(() => '');
     const base = { id: m.id, title: m.title, parent: m.parent, market: 'OpenSea', url: slug ? `https://opensea.io/collection/${slug}` : '' };
     if (!slug) return { ...base, listings: [] };
-    const r = await json(`${OS}/listings/collection/${slug}/best?limit=${PER}`, { headers: h });
-    const listings = (r.listings || []).filter((l) => !l.status || l.status === 'ACTIVE').map((l) => {
+    let r;   // one collection OpenSea can't find must not take the others down with it
+    try { r = await json(`${OS}/listings/collection/${slug}/best?limit=100`, { headers: h }); }
+    catch (e) { console.error(m.id, e.message); return { ...base, error: true, floor: null, listings: [] }; }
+    const all = (r.listings || []).filter((l) => !l.status || l.status === 'ACTIVE').map((l) => {
       const c = l.price?.current || {};
       const item = l.protocol_data?.parameters?.offer?.[0] || {};
       return {
@@ -103,13 +105,15 @@ async function ethereum() {
           ? { buy: { hash: l.order_hash, protocol: l.protocol_address, wei: String(c.value) } } : {}),
       };
     }).sort((a, b) => a.price - b.price);
+    // an edition can be listed many times over: show the cheapest copy of each piece
+    const seen = new Set(), listings = all.filter((l) => !seen.has(l.token) && seen.add(l.token)).slice(0, PER);
     // name + picture for the cheapest one, so a card can show it without the site's own data
     // (all of them for FRONTRUN: the site only holds samples of it)
     await pool(listings.slice(0, m.id === 'frontrun' ? PER : 1).filter((l) => l.contract), 2, async (l) => {
       const nft = (await json(`${OS}/chain/ethereum/contract/${l.contract}/nfts/${l.token}`, { headers: h })).nft;
       if (nft) Object.assign(l, { name: nft.name, image: nft.display_image_url || nft.image_url });
     });
-    return { ...base, floor: listings[0]?.price ?? null, listings };
+    return { ...base, floor: listings[0]?.price ?? null, listed: all.length, listings };
   });
 }
 

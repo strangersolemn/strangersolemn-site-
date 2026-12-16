@@ -8,6 +8,7 @@ const openBuy = (() => {
   const eth = (wei) => { const s = BigInt(wei).toString().padStart(19, '0'); return `${s.slice(0, -18)}.${s.slice(-18)}`.replace(/\.?0+$/, '') + ' ETH'; };
 
   const SAY = {
+    'blocked-wallet': 'OpenSea won\u2019t let this wallet trade. Try another one. Nothing was charged.',
     gone: 'This one has just sold or been taken down. Nothing was charged.',
     'price-changed': 'The price has changed since this page loaded. Refresh to see the new one. Nothing was charged.',
     busy: 'A lot of people are buying right now. Wait a minute and try again. Nothing was charged.',

@@ -27,7 +27,7 @@
     const picks = $('picks'), floors = $('floors');
     for (const key of ['btc', 'eth']) {
       if (d[key]?.status !== 'ok') continue;
-      const cols = d[key].collections.filter((c) => c.listings.length).sort((a, b) => a.listings[0].price - b.listings[0].price);
+      const cols = d[key].collections.filter((c) => c.listings?.length).sort((a, b) => a.listings[0].price - b.listings[0].price);
       if (!cols.length) continue;
       const col = cols[0], l = col.listings[0];
       const a = document.createElement('a');
