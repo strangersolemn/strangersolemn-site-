@@ -44,7 +44,7 @@
 
   const actions = $('actions');
   // the 3D room needs a recorded loop or a real still to hang (same rule as gallery.js)
-  const canWalk = C.pieces.some((p) => p[4] || (p[2] && !/html/.test(p[5])));
+  const canWalk = C.pieces.some(canHang);
   actions.innerHTML = `<a class="btn buy" href="#buy">Collect</a>` +
     (canWalk ? `<a class="btn solid" href="gallery.html?c=${encodeURIComponent(C.id)}">Walk in · 3D</a>` : '') +
     links.filter((u) => !market(u)).map((u) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(linkName(u))} ↗</a>`).join('');

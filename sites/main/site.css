@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; }
 .socials a { text-decoration: none; color: var(--ink); font-size: 13.5px; border-bottom: 1px solid var(--faint); padding: 5px 0 2px; }
 .socials a:hover { border-color: var(--ink); }
 .view { display: flex; justify-content: center; gap: 6px; margin: 22px 0 0; }
-.chip { flex: none; border: 1px solid var(--line); background: none; padding: 8px 13px; border-radius: 99px; cursor: pointer; font-size: 12.5px; line-height: 1; color: var(--dim); }
+.chip { text-decoration: none; flex: none; border: 1px solid var(--line); background: none; padding: 8px 13px; border-radius: 99px; cursor: pointer; font-size: 12.5px; line-height: 1; color: var(--dim); }
 .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .tree-sec { padding: 14px 0 16px; }
 .tree-sec > h2 { text-align: center; margin: 0 0 14px; font-size: 14px; font-weight: 600; color: var(--ink); }

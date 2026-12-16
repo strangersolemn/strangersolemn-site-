@@ -12,7 +12,6 @@
   ];
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
   const SHOWN = W.filter((w) => w.chain !== 'tezos');
-  const NO_CLIP = ['pepe-parrots', 'ordinal-party', 'glitch-pack', 'strange-occurances', 'strangers-pets'];   // no recording yet
   const ORDER = ['ordinals', 'ethereum', 'solana'];
 
   $('stats').textContent = `Manchester · since 2021 · ${num(T.collectors)} collectors`;

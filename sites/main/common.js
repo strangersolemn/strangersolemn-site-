@@ -81,8 +81,13 @@ function tones(list) { [...list].filter((s) => !s.hidden).forEach((s, i) => { if
   label();
   const nav = document.querySelector('.bar nav');
   if (nav) nav.appendChild(b);
-  else if (!document.body.classList.contains('room')) { b.classList.add('corner'); document.body.appendChild(b); }
+  else if (document.body.classList.contains('room')) document.querySelector('.room-top').appendChild(b);
+  else { b.classList.add('corner'); document.body.appendChild(b); }
 })();
+
+// collections with no recording yet (a still only), and what can hang in the 3D rooms
+const NO_CLIP = ['pepe-parrots', 'ordinal-party', 'glitch-pack', 'strange-occurances', 'strangers-pets'];
+const canHang = (p) => !!(p[4] || (p[2] && (!/html/.test(p[5]) || !/^https?:/.test(p[2]))));
 
 // where a single piece can be collected
 function pieceUrl(chain, contract, tokenId) {
