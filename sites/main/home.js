@@ -23,7 +23,7 @@
     a.href = external ? w.url : `work.html?c=${encodeURIComponent(w.id)}`;
     if (external) { a.target = '_blank'; a.rel = 'noopener'; }
     const sub = external ? w.sub
-      : [w.year, w.supply ? `${num(w.supply)} ${w.supply === 1 ? 'piece' : 'pieces'}` : '', w.family ? `+${w.family} side collections` : ''].filter(Boolean).join(' · ');
+      : [w.year, w.supply ? supplyText(w) : '', w.family ? `+${w.family} side collections` : ''].filter(Boolean).join(' · ');
     a.innerHTML = `<span class="thumb"></span><span><b>${esc(w.title)}</b><span class="label" data-sub="${esc(w.id || '')}">${esc(sub)}</span></span><span class="go" aria-hidden="true">${external ? '↗' : '→'}</span>`;
     const t = a.querySelector('.thumb'), mini = external ? w.mini : w.id;
     if (!mini) t.classList.add('empty-thumb');

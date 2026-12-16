@@ -21,7 +21,7 @@
       document.querySelector('.collect-head .tag').textContent = 'Pick a collection to see what is for sale.';
       document.querySelector('#collect > h2').hidden = true;
       $('floors').innerHTML = [['Bitcoin', 'ordinals'], ['Ethereum', 'ethereum']].map(([name, chain]) => `<h3 class="label">${name}</h3>` +
-        (window.WORKS || []).filter((w) => w.chain === chain).map((w) => `<a class="floor" href="${page(w.id)}"><span>${esc(w.title)}</span><span class="label">${num(w.supply)} ${w.supply === 1 ? 'piece' : 'pieces'}</span></a>`).join('')).join('');
+        (window.WORKS || []).filter((w) => w.chain === chain).map((w) => `<a class="floor" href="${page(w.id)}"><span>${esc(w.title)}</span><span class="label">${supplyText(w)}</span></a>`).join('')).join('');
       $('collect').hidden = false; tones([$('collect')]); return;
     }
     const picks = $('picks'), floors = $('floors');

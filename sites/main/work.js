@@ -123,7 +123,8 @@
     moreBtn.addEventListener('click', step);
     step();
   }
-  $('workNote').textContent = ['the-ord-lot', 'frontrun'].includes(C.id) ? `${num(C.pieces.length)} of ${num(C.supply)} shown` : `${num(C.pieces.length)} ${C.pieces.length === 1 ? 'piece' : 'pieces'}`;
+  $('workNote').textContent = ['the-ord-lot', 'frontrun'].includes(C.id) ? `${num(C.pieces.length)} of ${num(C.supply)} shown` : C.editions ? `${num(C.pieces.length)} ${C.pieces.length === 1 ? 'artwork' : 'artworks'}, ${supplyText(C)}`
+    : `${num(C.pieces.length)} ${C.pieces.length === 1 ? 'piece' : 'pieces'}`;
   paged(C.pieces, $('grid'), $('more'));
 
   // ---------- side collections ----------

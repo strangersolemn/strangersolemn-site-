@@ -254,7 +254,7 @@ function build() {
   function panel() {
     const b = $('collect'), p = items[at]?.p; b.onclick = null;
     if (!p) {
-      $('pCount').textContent = HALL ? `${P.length} collections` : C.pieces.length > P.length ? `${P.length} of ${num(C.pieces.length)} pieces hung` : `${P.length} ${P.length === 1 ? 'piece' : 'pieces'}`;
+      $('pCount').textContent = HALL ? `${P.length} collections` : C.pieces.length > P.length ? `${P.length} of ${num(C.pieces.length)} pieces hung` : C.editions ? supplyText(C) : `${P.length} ${P.length === 1 ? 'piece' : 'pieces'}`;
       $('pTitle').textContent = C.title; b.textContent = HALL ? 'See the list' : 'Collect'; b.href = HALL ? './' : `work.html?c=${encodeURIComponent(C.id)}#buy`; b.removeAttribute('target'); return;
     }
     $('pCount').textContent = p[8] || `${at + 1} of ${P.length}`; $('pTitle').textContent = p[1] || `#${p[0]}`;
