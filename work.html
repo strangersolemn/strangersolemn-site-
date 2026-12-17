@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f1f1f1">
 <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"</script>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=22">
+<link rel="stylesheet" href="site.css?v=23">
 </head>
 <body>
 <header class="bar">
@@ -39,11 +39,6 @@
     <div class="facts" id="facts"></div>
   </div>
 
-  <section class="sec" id="mintSec" hidden>
-    <h2>Mint record <span>on-chain</span></h2>
-    <dl class="record" id="record"></dl>
-  </section>
-
   <section class="sec" id="buy">
     <h2>For sale <span id="buyNote"></span></h2>
     <div id="listings"></div>
@@ -63,6 +58,11 @@
   <section class="sec" id="holdSec">
     <h2>Holders <span id="holdNote"></span></h2>
     <ol class="holders" id="holders"></ol>
+  </section>
+
+  <section class="sec" id="mintSec" hidden>
+    <h2>Mint record <span>on-chain</span></h2>
+    <dl class="record" id="record"></dl>
   </section>
 
   <nav class="pager" id="pager"></nav>
@@ -91,8 +91,8 @@
   </div>
 </dialog>
 
-<script src="data/index.js?v=22"></script>
-<script src="common.js?v=22"></script>
-<script src="work.js?v=22"></script>
+<script src="data/index.js?v=23"></script>
+<script src="common.js?v=23"></script>
+<script src="work.js?v=23"></script>
 </body>
 </html>
