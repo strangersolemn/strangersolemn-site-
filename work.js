@@ -62,7 +62,7 @@
     ['Finished', end ? fmtDate(end) : (C.year >= new Date().getFullYear() ? 'Ongoing' : fmtDate(String(C.year)))],
     ['Chain', chain],
     ['Supply', `<span id="supply">${num(C.supply)}</span>`],
-    ['Holders', C.holders ? num(C.holders) : '—'],
+    ['Holders', C.holders ? num(C.holders) : C.kept ? 'Still with me' : '—'],
     ['For sale', '<span id="saleCount">…</span>'],
   ];
   $('facts').innerHTML = facts.map(([k, v]) => `<div><span class="label">${k}</span><b>${v}</b></div>`).join('');
@@ -143,7 +143,7 @@
   $('holdNote').textContent = C.holders ? `${num(C.holders)} wallets` : 'snapshot coming';
   const hl = $('holders');
   const showHolders = (n) => {
-    hl.innerHTML = H.slice(0, n).map(([a, k], i) => `<li><span class="n">${i + 1}</span><a href="${addrLink(a)}" target="_blank" rel="noopener">${short(a)}</a><b>${num(k)}</b></li>`).join('');
+    hl.innerHTML = H.slice(0, n).map(([a, k], i) => `<li><span class="n">${i + 1}</span><a href="${addrLink(a)}" target="_blank" rel="noopener">${isMine(a) ? 'Solemn’s wallet' : short(a)}</a><b>${num(k)}</b></li>`).join('');
   };
   showHolders(20);
   if (H.length > 20) {

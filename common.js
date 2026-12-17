@@ -16,6 +16,9 @@ const stillOf = (still, moving) => /^art\/previews\/.+\.mp4$/.test(moving || '')
 const isVideo = (u) => /\.(mp4|webm|mov)(\?|$)/i.test(u || '');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const short = (a) => (a && a.length > 14 ? `${a.slice(0, 6)}…${a.slice(-4)}` : a || '');
+// wallets Solemn asked to have marked as his own; they are not counted as collectors (scripts/own-wallets.mjs)
+const MINE = new Set(['0x01de0e62c7b591bd8430098f10357d62f85491b1', 'bc1pgfkae47wz4efgwujwqep7hm3r5rcgl5cg3a203eaa7sr7z4vtghqk0rp7z']);
+const isMine = (a) => MINE.has(String(a).toLowerCase());
 const num = (n) => Number(n || 0).toLocaleString('en-GB');
 
 // Stills first; a loop starts only once its box has rested on screen, only a handful at a time, and is thrown away when it leaves.
@@ -135,7 +138,7 @@ function forSale() {
 // While it's off no listing carries l.buy, every Buy button opens the piece on OpenSea, and no wallet code is loaded.
 let buyReq;
 const buyHere = (o) => (buyReq ||= new Promise((ok, no) => {
-  const s = document.createElement('script'); s.src = 'buy.js?v=24'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = 'buy.js?v=25'; s.onload = ok; s.onerror = no; document.head.appendChild(s);
 })).then(() => openBuy(o)).catch(() => { location.href = o.l.url; });
 const price = (p, unit) => `${Number(Number(p).toPrecision(3))} ${unit === 'WETH' ? 'WETH' : unit || ''}`.trim();
 // a listing as a site "piece" row, for listings the site's own data doesn't have a picture for

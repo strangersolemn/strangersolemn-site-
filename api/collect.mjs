@@ -1,4 +1,4 @@
-// GET /api/collect — what's for sale right now, cheapest first, on Bitcoin (ord.net) and Ethereum (OpenSea).
+// GET /api/collect — what's for sale right now, cheapest first, on Bitcoin (ord.net) and Ethereum (OpenSea and SuperRare).
 //
 // ord.net's trading API has no API keys: a wallet signs in (BIP-322) and must hold 0.001 BTC confirmed.
 // The site keeps a small "reader" wallet for that — its private key is the Vercel env ORDNET_READER_KEY
@@ -8,6 +8,7 @@
 // (OpenSea's free key allows about 600 reads an hour); /api/buy always checks the price again live.
 import { signSimple, taprootAddress } from './_lib/bip322.mjs';
 import MARKETS from './_markets.mjs';
+import RARE from './_superrare.mjs';
 
 const ORD = 'https://ord.net/api/v1';
 const OS = 'https://api.opensea.io/api/v2';
@@ -117,13 +118,50 @@ async function ethereum() {
   });
 }
 
+// ---------- Ethereum: SuperRare ----------
+// SuperRare keeps its prices on chain, so no key is needed: ask its market contract for each piece's public price,
+// then check the seller still owns the piece. Auctions aren't shown. SuperRare adds its own fee at checkout.
+const BAZAAR = '0x6d7c44773c52d396f43c2d511b81aa168e9a7a42', RPC = ['https://ethereum-rpc.publicnode.com', 'https://gateway.tenderly.co/public/mainnet'];
+const word = (v) => BigInt(v).toString(16).padStart(64, '0'), at = (hex, n) => (hex || '').slice(2 + 64 * n, 66 + 64 * n);
+async function ask(calls) {
+  for (const url of RPC) try {
+    const r = await json(url, { method: 'POST', body: calls.map(([to, data], id) => ({ jsonrpc: '2.0', id, method: 'eth_call', params: [{ to, data }, 'latest'] })) });
+    if (Array.isArray(r) && r.length === calls.length) return r.sort((a, b) => a.id - b.id).map((x) => x.result || '');
+  } catch (e) { console.error('superrare', e.message); }
+  throw new Error('superrare-unreachable');
+}
+async function superrare() {
+  const all = Object.entries(RARE).flatMap(([id, list]) => list.map(([contract, token, name]) => ({ id, contract, token, name })));
+  const sale = await ask(all.map((p) => [BAZAAR, `0x1a2ac30f${word(p.contract)}${word(p.token)}${word(0)}`]));   // tokenSalePrices(contract, token, anyone)
+  const listed = all.map((p, i) => ({ ...p, seller: at(sale[i], 0).slice(24), coin: at(sale[i], 1), wei: at(sale[i], 2) })).filter((p) => /[1-9a-f]/.test(p.wei) && /^0+$/.test(p.coin));
+  if (!listed.length) return {};
+  const owner = await ask(listed.map((p) => [p.contract, `0x6352211e${word(p.token)}`]));   // ownerOf(token)
+  const out = {};
+  listed.forEach((p, i) => {
+    if (at(owner[i], 0).slice(24) !== p.seller) return;
+    (out[p.id] ||= []).push({ token: p.token, contract: p.contract, name: p.name, price: Number(BigInt(`0x${p.wei}`)) / 1e18, unit: 'ETH', market: 'SuperRare', url: `https://superrare.com/artwork/eth/${p.contract}/${p.token}` });
+  });
+  return out;
+}
+async function ethereumAll() {
+  const [os, sr] = await Promise.all([ethereum(), superrare().catch((e) => { console.error(e.message); return {}; })]);
+  for (const c of os) {
+    const rare = sr[c.id]; if (!rare) continue;
+    const had = c.listings?.length || 0;
+    c.listings = [...(c.listings || []), ...rare].sort((a, b) => a.price - b.price).slice(0, 12);
+    c.listed = (c.listed || 0) + rare.length; c.floor = c.listings[0].price; delete c.error;
+    if (had) c.market = 'OpenSea and SuperRare'; else { c.market = 'SuperRare'; c.url = c.id === 'renascent' ? 'https://superrare.com/collection/0x3a2c989bfdd3b315b78717e4a6f43932a8b5023d' : 'https://superrare.com/strangersolemn'; }
+  }
+  return os;
+}
+
 async function chain(fn) {
   try { return { status: 'ok', collections: await fn() }; }
   catch (e) { return { status: e.code === 'not-configured' ? 'not-configured' : 'error', error: e.code ? undefined : String(e.message || e).slice(0, 200), collections: [] }; }
 }
 
 export default async function handler(req, res) {
-  const [btc, eth] = await Promise.all([chain(bitcoin), chain(ethereum)]);
+  const [btc, eth] = await Promise.all([chain(bitcoin), chain(ethereumAll)]);
   res.setHeader('cache-control', 'public, s-maxage=900, stale-while-revalidate=3600');
   res.status(200).json({ updated: new Date().toISOString(), btc, eth });
 }

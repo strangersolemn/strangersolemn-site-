@@ -33,7 +33,7 @@
       const a = document.createElement('a');
       a.className = 'pick'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
       a.innerHTML = `<span class="pic"></span><span class="label">Cheapest on ${CHAIN_NAME[key]}</span>` +
-        `<b>${esc(l.name || col.title)}</b><span class="sub">${esc(col.title)} · ${esc(col.market)}</span>` +
+        `<b>${esc(l.name || col.title)}</b><span class="sub">${esc(col.title)} · ${esc(l.market || col.market)}</span>` +
         `<span class="btn buy">Buy · ${esc(price(l.price, l.unit))} ↗</span>`;
       const art = pic(a.querySelector('.pic'), l, key, col.id);
       if (l.buy) { a.querySelector('.btn').textContent = `Buy · ${price(l.price, l.unit)}`; a.addEventListener('click', async (e) => { e.preventDefault(); const p = await art; buyHere({ title: p[1] || l.name, collection: col.title, still: p[2], moving: p[4], l }); }); }

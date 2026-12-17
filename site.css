@@ -268,3 +268,17 @@ input.field { flex: 1 1 220px; min-width: 0; }
 .verify-chip { border: 1px solid var(--line); padding: 5px 9px; font-size: 13px; }
 .verify-foot { margin-top: 18px; }
 @media (max-width: 759px) { .barrow { grid-template-columns: 130px minmax(0, 1fr) 44px; gap: 10px; } }
+
+/* ---------- about: the artwork first ---------- */
+.about-me { padding-top: 22px; }
+.about-me figure { margin: 0 0 24px; }
+.about-me .art { display: block; background: var(--tile); }
+.about-me video { width: 100%; aspect-ratio: 956 / 1284; object-fit: cover; }
+.about-me figcaption { padding-top: 7px; }
+.about-me .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 900px) {
+  .about-me { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 0 56px; align-items: center; padding: 34px 0 56px; }
+  .about-me figure { margin: 0; justify-self: end; }
+  .about-me video { width: auto; height: min(78vh, 760px); }
+}
+.people .mine .who { font-weight: 600; }

@@ -1,25 +1,29 @@
 // Analytics: every wallet that holds the work. Reads data/holders.json (scripts/build-holders.mjs).
 (async () => {
   const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
-  let D; try { D = await (await fetch('data/holders.json?v=24')).json(); } catch { $('counted').textContent = 'The numbers could not be loaded. Try again in a minute.'; return; }
-  const H = D.holders.map(([a, ch, n, cols, name]) => ({ a, ch, n, cols, name: name || '' }));
+  let D; try { D = await (await fetch('data/holders.json?v=25')).json(); } catch { $('counted').textContent = 'The numbers could not be loaded. Try again in a minute.'; return; }
+  const H = D.holders.map(([a, ch, n, cols, name]) => ({ a, ch, n, cols, name: isMine(a) ? 'Solemn’s wallet' : name || '', mine: isMine(a) }));
+  const C = H.filter((h) => !h.mine);   // everybody but me
   const LINK = [(a) => `https://ord.net/address/${a}`, (a) => `https://opensea.io/${a}`, (a) => `https://objkt.com/users/${a}`];
   const chain = (i) => CHAINS[D.chains[i]], who = (h) => h.name || short(h.a), plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
 
-  const pieces = H.reduce((s, h) => s + h.n, 0), several = H.filter((h) => h.cols.length > 1).length;
-  $('totals').innerHTML = [['Collectors', num(H.length)], ['Pieces held', num(pieces)], ['Hold more than one collection', num(several)]]
+  // every piece ever minted, editions included (marketplace totals, 9 Oct 2026, checked with Solemn; wiki/solemn.md)
+  const MADE = [['Bitcoin', 10168], ['Ethereum', 4844], ['Tezos', 2032], ['Solana', 1]], made = MADE.reduce((s, m) => s + m[1], 0);
+  const pieces = C.reduce((s, h) => s + h.n, 0), several = C.filter((h) => h.cols.length > 1).length;
+  $('totals').innerHTML = [['Pieces made', `About ${num(Math.round(made / 1000) * 1000)}`], ['Different artworks', 'About 2,300'], ['Collectors', num(C.length)], ['Pieces they hold', num(pieces)], ['Hold more than one collection', num(several)]]
     .map(([k, v]) => `<div><span class="label">${k}</span><b>${v}</b></div>`).join('');
-  $('counted').textContent = `Counted ${new Date(D.counted).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. One person with three wallets counts as three. My own wallets are left out.`;
+  $('counted').textContent = `Counted ${new Date(D.counted).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. One person with three wallets counts as three. My own wallets aren’t counted. Pieces made includes every edition; different artworks doesn’t, and leaves out Fiat Mafia.`;
 
   // one grey, longest bar = biggest number, the number written at the end of every bar
-  function bars(box, rows) {
+  function bars(box, rows, unit = 'wallet', all = C.length) {
     const max = Math.max(...rows.map((r) => r.n));
     box.innerHTML = rows.map((r) => { const tag = r.href ? 'a' : 'div';
-      return `<${tag} class="barrow"${r.href ? ` href="${esc(r.href)}"` : ''} title="${esc(`${r.label}: ${plural(r.n, 'wallet')}, ${(r.n / H.length * 100).toFixed(r.n / H.length < .1 ? 1 : 0)}% of collectors`)}"><span>${esc(r.label)}</span><i><u style="width:${Math.max(.4, r.n / max * 100)}%"></u></i><b>${num(r.n)}</b></${tag}>`; }).join('');
+      return `<${tag} class="barrow"${r.href ? ` href="${esc(r.href)}"` : ''} title="${esc(`${r.label}: ${plural(r.n, unit)}, ${(r.n / all * 100).toFixed(r.n / all < .1 ? 1 : 0)}% of all`)}"><span>${esc(r.label)}</span><i><u style="width:${Math.max(.4, r.n / max * 100)}%"></u></i><b>${num(r.n)}</b></${tag}>`; }).join('');
   }
-  bars($('byChain'), D.chains.map((c, i) => ({ label: CHAINS[c], n: H.filter((h) => h.ch === i).length })).sort((a, b) => b.n - a.n));
-  bars($('bySize'), [['1 piece', 1, 1], ['2 to 4', 2, 4], ['5 to 9', 5, 9], ['10 to 24', 10, 24], ['25 or more', 25, 1e9]].map(([label, lo, hi]) => ({ label, n: H.filter((h) => h.n >= lo && h.n <= hi).length })));
-  const perCol = D.cols.map(([id, label, page], i) => ({ i, label, href: page ? `work.html?c=${encodeURIComponent(id)}` : '', n: H.filter((h) => h.cols.some((c) => c[0] === i)).length })).filter((c) => c.n).sort((a, b) => b.n - a.n);
+  bars($('made'), MADE.map(([label, n]) => ({ label, n })), 'piece', made);
+  bars($('byChain'), D.chains.map((c, i) => ({ label: CHAINS[c], n: C.filter((h) => h.ch === i).length })).sort((a, b) => b.n - a.n));
+  bars($('bySize'), [['1 piece', 1, 1], ['2 to 4', 2, 4], ['5 to 9', 5, 9], ['10 to 24', 10, 24], ['25 or more', 25, 1e9]].map(([label, lo, hi]) => ({ label, n: C.filter((h) => h.n >= lo && h.n <= hi).length })));
+  const perCol = D.cols.map(([id, label, page], i) => ({ i, label, href: page ? `work.html?c=${encodeURIComponent(id)}` : '', n: C.filter((h) => h.cols.some((c) => c[0] === i)).length })).filter((c) => c.n).sort((a, b) => b.n - a.n);
   bars($('byCol'), perCol.slice(0, 10));
   $('colMore').onclick = () => { bars($('byCol'), perCol); $('colMore').remove(); };
 
@@ -35,8 +39,8 @@
     const held = (h) => col === '' ? h.n : (h.cols.find((c) => c[0] === +col) || [0, 0])[1];
     const rows = H.filter((h) => (ch === '' || h.ch === +ch) && held(h) && (!q || h.a.toLowerCase().includes(q) || h.name.toLowerCase().includes(q)));
     if (col !== '') rows.sort((a, b) => held(b) - held(a));
-    $('count').textContent = plural(rows.length, 'wallet');
-    $('people').innerHTML = rows.slice(0, shown).map((h, i) => `<li><details><summary><span class="n">${num(i + 1)}</span><span class="who">${esc(who(h))}</span><span class="label">${chain(h.ch)}</span><b>${num(held(h))}</b></summary><p>${list(h)}</p><p><a href="${LINK[h.ch](h.a)}" target="_blank" rel="noopener">${esc(h.a)} ↗</a></p></details></li>`).join('') || '<li class="none">Nobody found.</li>';
+    $('count').textContent = plural(rows.filter((h) => !h.mine).length, 'wallet');
+    $('people').innerHTML = rows.slice(0, shown).map((h, i) => `<li${h.mine ? ' class="mine"' : ''}><details><summary><span class="n">${h.mine ? '' : num(i + 1 - rows.slice(0, i).filter((x) => x.mine).length)}</span><span class="who">${esc(who(h))}</span><span class="label">${chain(h.ch)}</span><b>${num(held(h))}</b></summary><p>${list(h)}</p><p><a href="${LINK[h.ch](h.a)}" target="_blank" rel="noopener">${esc(h.a)} ↗</a></p></details></li>`).join('') || '<li class="none">Nobody found.</li>';
     $('more').hidden = rows.length <= shown;
   }
   for (const id of ['q', 'chain', 'col']) $(id).addEventListener('input', () => { shown = STEP; people(); });
@@ -45,7 +49,7 @@
   if (want >= 0 || wantChain >= 0) $('list').scrollIntoView();
 
   // ---------- collector of the day: the same one for everybody that day ----------
-  const pool = H.filter((h) => h.n >= 5 || h.cols.length >= 2), day = Math.floor(Date.now() / 864e5); let roll = 0;
+  const pool = C.filter((h) => h.n >= 5 || h.cols.length >= 2), day = Math.floor(Date.now() / 864e5); let roll = 0;
   (function cotd() {
     const h = pool[((day + roll * 7919) * 2654435761 % 4294967296) % pool.length], top = h.cols.slice(0, 3).map(([i]) => D.cols[i][1]).join(', ');
     const line = `${plural(h.n, 'piece')} across ${plural(h.cols.length, 'collection')}`;

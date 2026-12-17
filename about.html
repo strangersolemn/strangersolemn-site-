@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f1f1f1">
 <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"</script>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=24">
+<link rel="stylesheet" href="site.css?v=25">
 </head>
 <body>
 <header class="bar">
@@ -22,22 +22,29 @@
 </header>
 
 <main class="wrap">
-  <section class="intro">
-    <span class="label">About</span>
-    <h1>Solemn</h1>
-    <div class="prose">
-      <p>Digital artist from Manchester, working on the blockchain since 2021: Ethereum, Bitcoin Ordinals, Tezos and Solana.</p>
-    </div>
-    <div class="facts">
-      <div><span class="label">Based</span><b>Manchester</b></div>
-      <div><span class="label">Since</span><b>2021</b></div>
-      <div><span class="label">Chains</span><b>4</b></div>
-      <div><span class="label">Community</span><b><a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Strange Labs ↗</a></b></div>
-    </div>
-    <div class="actions">
-      <a class="btn solid" href="./">See all work</a>
-      <a class="btn" href="https://x.com/strangersolemn" target="_blank" rel="noopener">X ↗</a>
-      <a class="btn" href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord ↗</a>
+  <section class="intro about-me">
+    <figure>
+      <a class="art" href="work.html?c=reflections"><video src="art/about/survival.mp4" poster="art/about/survival.jpg" autoplay muted loop playsinline aria-label="Survival, from Reflections"></video></a>
+      <figcaption class="label">Survival, from Reflections</figcaption>
+    </figure>
+    <div>
+      <h1>Solemn</h1>
+      <div class="prose">
+        <p>My creative journey is an ever-evolving exploration of computer-made art: visual, audio, animation, and code.</p>
+        <p>I came up through the underground electronic music scene. Music is my first love, and I try to include it in everything I do.</p>
+        <p>Built with code, music, and whatever the medium will allow, on Bitcoin, Ethereum and beyond.</p>
+      </div>
+      <div class="facts">
+        <div><span class="label">Based</span><b>Manchester</b></div>
+        <div><span class="label">On chain since</span><b>2021</b></div>
+        <div><span class="label">Pieces made</span><b>About 17,000</b></div>
+        <div><span class="label">Collectors</span><b><a href="collectors.html" id="collectors">8,565</a></b></div>
+      </div>
+      <div class="actions">
+        <a class="btn solid" href="./">See all work</a>
+        <a class="btn" href="articles.html">Read the interview</a>
+        <a class="btn" href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Join the Discord ↗</a>
+      </div>
     </div>
   </section>
 </main>
@@ -48,6 +55,8 @@
     <span><a href="https://x.com/strangersolemn" target="_blank" rel="noopener">X</a> · <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a></span>
   </div>
 </footer>
-<script src="common.js?v=24"></script>
+<script src="data/index.js?v=25"></script>
+<script src="common.js?v=25"></script>
+<script>document.getElementById("collectors").textContent = num(TOTALS.collectors);</script>
 </body>
 </html>
