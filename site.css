@@ -274,6 +274,7 @@ input.field { flex: 1 1 220px; min-width: 0; }
 .about-me figure { margin: 0 0 24px; }
 .about-me .art { display: block; background: var(--tile); }
 .about-me video { width: 100%; aspect-ratio: 956 / 1284; object-fit: cover; }
+.about-me .lead { margin: 10px 0 18px; font-size: clamp(21px, 2.2vw, 27px); line-height: 1.22; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
 .about-me figcaption { padding-top: 7px; }
 .about-me .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 900px) {
