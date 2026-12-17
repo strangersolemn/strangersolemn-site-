@@ -28,6 +28,24 @@
   })(i);
   show(0);
 
+  // the picker: one tool open at a time, remembered in the address so a tool can be linked to (#cc0mposer)
+  var picks = document.querySelectorAll('#picker .pick'), units = document.querySelectorAll('.unit');
+  var pocket = document.querySelector('#block-studio iframe'), src = pocket.getAttribute('src');
+  function open() {
+    var id = location.hash.slice(1), known = Array.prototype.some.call(units, function (u) { return u.id === id; });
+    if (!known) id = units[0].id;
+    Array.prototype.forEach.call(units, function (u) { u.hidden = u.id !== id; });
+    Array.prototype.forEach.call(picks, function (a) { var on = a.getAttribute('href') === '#' + id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    // leaving POCKET LAB stops its music
+    if (id !== 'block-studio') pocket.removeAttribute('src'); else if (!pocket.getAttribute('src')) pocket.setAttribute('src', src);
+  }
+  document.getElementById('picker').addEventListener('click', function (e) {
+    var a = e.target.closest('.pick'); if (!a) return;
+    e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); open();
+  });
+  window.addEventListener('hashchange', open);
+  open();
+
   // copy buttons
   function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('on'); }, 1600); }
   document.addEventListener('click', function (e) {

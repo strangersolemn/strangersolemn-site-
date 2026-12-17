@@ -1,40 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Collectors — Stranger Solemn</title>
-    <meta property="og:title" content="Collectors — Stranger Solemn" />
-    <meta property="og:description" content="Everyone who holds the work, across Bitcoin, Ethereum, Tezos and Solana." />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@strangersolemn" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=66">
-  </head>
-  <body>
-    <a class="site-banner" href="frontrun.html">
-      <span class="site-banner-tag">New</span>
-      <span class="site-banner-text">FRONTRUN &mdash; fully on-chain Ethereum collection</span>
-      <span class="site-banner-arrow">&rarr;</span>
-    </a>
-    <nav class="site-nav" aria-label="Site">
-      <a class="site-nav-link" href="index.html">About</a>
-      <a class="site-nav-link" href="collections.html">Collections</a>
-      <a class="site-nav-link is-active" href="collectors.html">Collectors</a>
-      <a class="site-nav-link is-frontrun" href="frontrun.html">FRONTRUN</a>
-      <a class="site-nav-link" href="articles.html">Articles</a>
-      <a class="site-nav-link" href="https://discord.gg/3cAwmXFF7u" target="_blank" rel="noopener">Discord</a>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analytics — Solemn</title>
+<meta name="description" content="Who holds Solemn's work across Bitcoin, Ethereum and Tezos.">
+<meta name="theme-color" content="#f1f1f1">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"</script>
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=24">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="./">Solemn</a>
+    <nav>
+      <a href="./">Work</a>
+      <a href="about.html">About</a>
+      <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a>
     </nav>
-    <div class="board-page">
-      <div class="board-wrap">
-        <h1 class="board-title">Collectors</h1>
-        <p class="board-sub">Everyone who holds the work, across Bitcoin, Ethereum, Tezos and Solana. Ranked by pieces held. Updated nightly from the chains. Hold Ordinals? <a href="verify.html">Verify for the Discord &rarr;</a></p>
-        <div id="board" data-limit="100"></div>
-        <footer class="articles-footer"><p class="copyright">&copy; Stranger Solemn 2026</p></footer>
-      </div>
+  </div>
+</header>
+
+<main class="wrap" id="page">
+  <a class="back label" href="./">← All work</a>
+  <section class="intro stats-head">
+    <h1>Analytics</h1>
+    <p>Who holds the work, across Bitcoin, Ethereum and Tezos.</p>
+    <div class="facts" id="totals"></div>
+    <p class="label counted" id="counted"></p>
+  </section>
+
+  <section class="sec">
+    <h2>Collectors by chain <span>wallets</span></h2>
+    <div class="bars" id="byChain"></div>
+  </section>
+
+  <section class="sec">
+    <h2>Most collected <span>wallets holding each collection</span></h2>
+    <div class="bars" id="byCol"></div>
+    <button class="btn more" id="colMore" type="button">Show every collection</button>
+  </section>
+
+  <section class="sec">
+    <h2>How much people hold <span>wallets</span></h2>
+    <div class="bars" id="bySize"></div>
+  </section>
+
+  <section class="sec" id="list">
+    <h2>Every collector <span id="count"></span></h2>
+    <div class="filters">
+      <input class="field" id="q" type="search" placeholder="Search a name or address" aria-label="Search a name or address" autocomplete="off" spellcheck="false">
+      <select class="field" id="chain" aria-label="Chain"><option value="">All chains</option></select>
+      <select class="field" id="col" aria-label="Collection"><option value="">All collections</option></select>
     </div>
-    <script src="collectors.js?v=4"></script>
-  </body>
+    <ol class="people" id="people"></ol>
+    <button class="btn more" id="more" type="button" hidden>Show more</button>
+  </section>
+
+  <section class="sec">
+    <h2>Collector of the day</h2>
+    <div id="cotd"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap label">
+    <span>© Solemn · strangersolemn.art</span>
+    <span><a href="https://x.com/strangersolemn" target="_blank" rel="noopener">X</a> · <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a></span>
+  </div>
+</footer>
+<script src="common.js?v=24"></script>
+<script src="analytics.js?v=24"></script>
+</body>
 </html>

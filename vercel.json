@@ -1,5 +1,6 @@
 {
   "redirects": [
+    { "source": "/frontrun.html", "destination": "/work.html?c=frontrun", "permanent": false },
     { "source": "/collections.html", "destination": "/", "permanent": false },
     { "source": "/v2.html", "destination": "/", "permanent": false },
     { "source": "/sites/main", "destination": "/", "permanent": false },

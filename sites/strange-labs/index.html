@@ -9,15 +9,23 @@
 <meta property="og:title" content="Strange Labs">
 <meta property="og:description" content="Tools by Solemn: BLOCK STUDIO, the Gl1tch CC0mposer and GL1TCH TOOLS.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="labs.css?v=4">
+<link rel="stylesheet" href="labs.css?v=5">
 </head>
 <body>
 <header class="strip">
   <h1 class="mark"><i class="led" aria-hidden="true"></i>Strange Labs</h1>
+  <a class="tiny" href="../../">strangersolemn.art</a>
 </header>
 
 <main class="rack">
-  <section class="unit" aria-labelledby="t1">
+  <nav class="picker" id="picker" aria-label="Tools">
+    <a class="pick on" href="#block-studio"><span class="tag">01</span><b>BLOCK STUDIO</b><small>Make music</small></a>
+    <a class="pick" href="#cc0mposer"><span class="tag">02</span><b>Gl1tch CC0mposer</b><small>Layer gl1tches</small></a>
+    <a class="pick" href="#gl1tch-tools"><span class="tag">03</span><b>GL1TCH TOOLS</b><small>Get art ready to inscribe</small></a>
+    <a class="pick" href="#sandbox"><span class="tag">04</span><b>Sandbox</b><small>Test your code</small></a>
+  </nav>
+
+  <section class="unit" id="block-studio" aria-labelledby="t1">
     <div class="unit-head">
       <span class="tag">01</span>
       <h2 id="t1">BLOCK STUDIO</h2>
@@ -54,7 +62,7 @@
     </div>
   </section>
 
-  <section class="unit" aria-labelledby="t2">
+  <section class="unit" id="cc0mposer" aria-labelledby="t2">
     <div class="unit-head">
       <span class="tag">02</span>
       <h2 id="t2">Gl1tch CC0mposer</h2>
@@ -92,7 +100,7 @@
     </div>
   </section>
 
-  <section class="unit" aria-labelledby="t3">
+  <section class="unit" id="gl1tch-tools" aria-labelledby="t3">
     <div class="unit-head">
       <span class="tag">03</span>
       <h2 id="t3">GL1TCH TOOLS</h2>
@@ -115,7 +123,7 @@
     </div>
   </section>
 
-  <section class="unit" aria-labelledby="t4">
+  <section class="unit" id="sandbox" aria-labelledby="t4">
     <div class="unit-head">
       <span class="tag">04</span>
       <h2 id="t4">Sandbox</h2>
@@ -135,6 +143,6 @@
   <span>© Solemn</span>
 </footer>
 <div class="toast tiny" id="toast" role="status" aria-live="polite"></div>
-<script src="labs.js?v=1"></script>
+<script src="labs.js?v=2"></script>
 </body>
 </html>

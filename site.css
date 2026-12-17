@@ -214,3 +214,57 @@ dialog.buy::backdrop { background: rgb(20 21 23 / .55); }
 .buy .actions { margin: 14px 0 0; }
 .buy .actions .btn { flex: 1 0 auto; justify-content: center; min-height: 44px; white-space: nowrap; }
 .buy .say { margin: 12px 0; font-size: 14px; min-height: 1.5em; }
+
+/* ---------- article ---------- */
+.read { max-width: 640px; padding: 14px 0 50px; }
+.read h1 { font-size: clamp(25px, 3.2vw, 34px); line-height: 1.12; letter-spacing: -.012em; margin: 4px 0 26px; font-weight: 600; }
+.read h2 { font-size: 17px; line-height: 1.4; font-weight: 600; margin: 34px 0 8px; }
+.read p:not(.label) { margin: 0; font-size: 16px; line-height: 1.65; color: var(--body); }
+.read figure { margin: 22px 0 0; }
+.read .pic { display: block; position: relative; aspect-ratio: 1; max-height: 70vh; width: 100%; background: var(--tile); overflow: hidden; }
+.read .pic img, .read .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.read figcaption { padding-top: 6px; }
+.read .actions { margin-top: 30px; }
+
+/* ---------- analytics ---------- */
+.stats-head { padding-top: 14px; }
+.counted { margin-top: 16px !important; }
+.bars { display: grid; gap: 2px; }
+.barrow { display: grid; grid-template-columns: minmax(96px, 190px) minmax(0, 1fr) 52px; gap: 12px; align-items: center; min-height: 30px; font-size: 13.5px; text-decoration: none; }
+.barrow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barrow i { display: block; height: 12px; }
+.barrow u { display: block; height: 100%; background: var(--dim); border-radius: 0 4px 4px 0; }
+.barrow:hover u { background: var(--ink); }
+a.barrow:hover span { text-decoration: underline; }
+.barrow b { font-weight: 600; text-align: right; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.field { font: inherit; font-size: 16px; color: var(--ink); background: var(--raise); border: 1px solid var(--line); border-radius: 0; padding: 9px 11px; min-height: 42px; max-width: 100%; }
+input.field { flex: 1 1 220px; min-width: 0; }
+.people { list-style: none; margin: 0; padding: 0; }
+.people li { border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.people summary { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 44px; gap: 10px; align-items: baseline; padding: 10px 0; cursor: pointer; list-style: none; }
+.people summary::-webkit-details-marker { display: none; }
+.people summary:hover .who { text-decoration: underline; }
+.people .n { color: var(--dim); }
+.people .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people b { text-align: right; font-weight: 600; }
+.people p { margin: 0 0 10px 46px; color: var(--body); overflow-wrap: anywhere; }
+.people .none { padding: 14px 0; }
+.cotd { margin: 0; }
+.cotd b { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- verify (the Discord bot sends people here) ---------- */
+.board-page { max-width: 640px; margin: 0 auto; padding: 30px var(--gutter) 50px; }
+.board-title { font-size: 25px; line-height: 1.15; margin: 0 0 10px; font-weight: 600; }
+.board-sub, .verify-text { margin: 0; color: var(--body); }
+.verify-step { margin-top: 16px; padding: 16px; background: var(--raise); }
+.cotd-label { font-size: 12.5px; color: var(--dim); margin-bottom: 4px; }
+.verify-wallets, .cotd-actions, .verify-holdings { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.board-btn { border: 1px solid var(--ink); background: none; min-height: 42px; padding: 10px 15px; cursor: pointer; font-size: 13.5px; font-weight: 500; line-height: 1.2; }
+.board-btn:hover { background: var(--tile); }
+.verify-manual { display: grid; gap: 8px; margin-top: 14px; }
+.board-search { font: inherit; font-size: 16px; min-width: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--line); padding: 9px 11px; }
+.verify-msg { margin: 0; padding: 12px; background: var(--tile); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; user-select: all; }
+.verify-chip { border: 1px solid var(--line); padding: 5px 9px; font-size: 13px; }
+.verify-foot { margin-top: 18px; }
+@media (max-width: 759px) { .barrow { grid-template-columns: 130px minmax(0, 1fr) 44px; gap: 10px; } }
