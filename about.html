@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f1f1f1">
 <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"</script>
 <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css?v=26">
+<link rel="stylesheet" href="site.css?v=27">
 </head>
 <body>
 <header class="bar">
@@ -15,8 +15,9 @@
     <a class="mark" href="./">Solemn</a>
     <nav>
       <a href="./">Work</a>
+      <a href="collect.html">Collect</a>
+      <a href="sites/strange-labs/">Strange Labs</a>
       <a href="about.html" aria-current="page">About</a>
-      <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a>
     </nav>
   </div>
 </header>
@@ -40,13 +41,13 @@
       <div class="facts">
         <div><span class="label">Based</span><b>Manchester</b></div>
         <div><span class="label">On chain since</span><b>2021</b></div>
-        <div><span class="label">Pieces made</span><b>About 17,000</b></div>
+        <div><span class="label">Artworks</span><b>About 2,300</b></div>
+        <div><span class="label">Editions of them minted</span><b>About 14,000</b></div>
         <div><span class="label">Collectors</span><b><a href="collectors.html" id="collectors">8,565</a></b></div>
       </div>
       <div class="actions">
         <a class="btn solid" href="./">See all work</a>
         <a class="btn" href="articles.html">Read the interview</a>
-        <a class="btn" href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Join the Discord ↗</a>
       </div>
     </div>
   </section>
@@ -55,11 +56,10 @@
 <footer class="foot">
   <div class="wrap label">
     <span>© Solemn · strangersolemn.art</span>
-    <span><a href="https://x.com/strangersolemn" target="_blank" rel="noopener">X</a> · <a href="https://discord.gg/TVD33bZ6RZ" target="_blank" rel="noopener">Discord</a></span>
   </div>
 </footer>
-<script src="data/index.js?v=25"></script>
-<script src="common.js?v=25"></script>
+<script src="data/index.js?v=27"></script>
+<script src="common.js?v=27"></script>
 <script>document.getElementById("collectors").textContent = num(TOTALS.collectors);</script>
 </body>
 </html>

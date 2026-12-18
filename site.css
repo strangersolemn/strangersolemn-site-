@@ -283,3 +283,14 @@ input.field { flex: 1 1 220px; min-width: 0; }
   .about-me video { width: auto; height: min(78vh, 760px); }
 }
 .people .mine .who { font-weight: 600; }
+
+/* social logos, bottom of every page */
+.foot { border-top: 1px solid var(--line); }
+.foot .wrap { align-items: center; }
+.soc { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.soc a { display: grid; place-items: center; width: 40px; height: 40px; color: var(--dim); }
+.soc a:hover { color: var(--ink); }
+.soc svg { width: 21px; height: 21px; }
+.tree-foot .soc { margin-bottom: 10px; }
+.bar nav a { white-space: nowrap; }
+@media (max-width: 480px) { .bar nav { gap: 13px; } .bar nav a[href="./"] { display: none; } }
