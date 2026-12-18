@@ -7,12 +7,12 @@
   const LINK = [(a) => `https://ord.net/address/${a}`, (a) => `https://opensea.io/${a}`, (a) => `https://objkt.com/users/${a}`];
   const chain = (i) => CHAINS[D.chains[i]], who = (h) => h.name || short(h.a), plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
 
-  // every piece minted, editions included, without Fiat Mafia's 2,693 (marketplace totals, 9 Oct 2026; Solemn 18 Dec 2026: Fiat Mafia and collabs don't count as his)
-  const MADE = [['Bitcoin', 7475], ['Ethereum', 4844], ['Tezos', 2032], ['Solana', 1]], made = MADE.reduce((s, m) => s + m[1], 0);
+  // every piece minted, editions included, without Fiat Mafia's 2,693 (marketplace totals, 9 Oct 2026; Solemn 18 Dec 2026: Fiat Mafia and collabs don't count as his. Bitcoin adds Trollbox 2,222 (sold out 19 Oct 2026) and the Strange TV airdrop 300, both after the count)
+  const MADE = [['Bitcoin', 9997], ['Ethereum', 4844], ['Tezos', 2032], ['Solana', 1]], made = MADE.reduce((s, m) => s + m[1], 0);
   const pieces = C.reduce((s, h) => s + h.n, 0), several = C.filter((h) => h.cols.length > 1).length;
-  $('totals').innerHTML = [['Artworks', 'About 2,300'], ['Editions of them minted', `About ${num(Math.round(made / 1000) * 1000)}`], ['Collectors', num(C.length)], ['Pieces they hold', num(pieces)], ['Hold more than one collection', num(several)]]
+  $('totals').innerHTML = [['One-off artworks', 'About 1,200'], ['Generative pieces', 'About 3,300'], ['Everything minted', `About ${num(Math.round(made / 1000) * 1000)}`], ['Collectors', num(C.length)], ['Pieces they hold', num(pieces)], ['Hold more than one collection', num(several)]]
     .map(([k, v]) => `<div><span class="label">${k}</span><b>${v}</b></div>`).join('');
-  $('counted').textContent = `Counted ${new Date(D.counted).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. One person with three wallets counts as three. My own wallets aren’t counted. Artworks counts each work once; editions counts every copy minted. Fiat Mafia isn’t in either number.`;
+  $('counted').textContent = `Counted ${new Date(D.counted).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. One person with three wallets counts as three. My own wallets aren’t counted. One-off artworks are single pieces. Generative pieces come from Trollbox, FRONTRUN, StrangersNFT and Strangers Pets, every one different. Everything minted counts every edition too. Fiat Mafia and collabs aren’t counted.`;
 
   // one grey, longest bar = biggest number, the number written at the end of every bar
   function bars(box, rows, unit = 'wallet', all = C.length) {
