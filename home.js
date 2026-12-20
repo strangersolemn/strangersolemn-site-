@@ -13,6 +13,8 @@
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
   const SHOWN = W.filter((w) => w.chain !== 'tezos');
   const ORDER = ['ordinals', 'ethereum', 'solana'];
+  // Solemn, 20 Dec 2026: collabs get their own group at the bottom of the chain view
+  const COLLABS = ['fiat-mafia'];
 
   $('stats').textContent = `Manchester · since 2021 · ${num(T.collectors)} collectors`;
 
@@ -36,8 +38,9 @@
     const box = $('links');
     box.innerHTML = '';
     const groups = view === 'chain'
-      ? ORDER.filter((c) => SHOWN.some((w) => w.chain === c)).map((c) => [CHAINS[c], SHOWN.filter((w) => w.chain === c), EXTRA.filter((e) => e.chain === c)])
-      : [...new Set(SHOWN.map((w) => w.year))].sort((a, b) => b - a).map((y) => [String(y), SHOWN.filter((w) => w.year === y), EXTRA.filter((e) => e.year === y)]);
+      ? ORDER.filter((c) => SHOWN.some((w) => w.chain === c)).map((c) => [CHAINS[c], SHOWN.filter((w) => w.chain === c && !COLLABS.includes(w.id)), EXTRA.filter((e) => e.chain === c)])
+        .concat([['Collabs', SHOWN.filter((w) => COLLABS.includes(w.id)), []]])
+      : [...new Set(SHOWN.map((w) => w.year).concat(EXTRA.map((e) => e.year).filter(Boolean)))].sort((a, b) => b - a).map((y) => [String(y), SHOWN.filter((w) => w.year === y), EXTRA.filter((e) => e.year === y)]);
     for (const [name, works, extra] of groups) {
       const sec = document.createElement('section');
       sec.className = 'tree-sec';
