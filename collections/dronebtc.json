@@ -44,10 +44,45 @@
       "thumbnail": "https://ordinals.com/content/e12eb0448deb7ccb0548188ac5a02d38846f0354a189be414e6ecb9fc732c9f9i0",
       "animationUrl": "https://ordinals.com/content/e12eb0448deb7ccb0548188ac5a02d38846f0354a189be414e6ecb9fc732c9f9i0",
       "preview": "art/previews/dronebtc/5.mp4"
+    },
+    {
+      "tokenId": "68843d302c5191ab65c4f340a7e7d9b7782bff2347c3bca210b39ad984ab97a0i0",
+      "title": "DRONEBTC #6",
+      "image": "https://ordinals.com/content/68843d302c5191ab65c4f340a7e7d9b7782bff2347c3bca210b39ad984ab97a0i0",
+      "thumbnail": "https://ordinals.com/content/68843d302c5191ab65c4f340a7e7d9b7782bff2347c3bca210b39ad984ab97a0i0",
+      "animationUrl": "https://ordinals.com/content/68843d302c5191ab65c4f340a7e7d9b7782bff2347c3bca210b39ad984ab97a0i0"
+    },
+    {
+      "tokenId": "5787f6020ba2a09ad0160f6f427666f9e0556267606df2d663beeed6c53c7078i0",
+      "title": "DRONEBTC #7",
+      "image": "https://ordinals.com/content/5787f6020ba2a09ad0160f6f427666f9e0556267606df2d663beeed6c53c7078i0",
+      "thumbnail": "https://ordinals.com/content/5787f6020ba2a09ad0160f6f427666f9e0556267606df2d663beeed6c53c7078i0",
+      "animationUrl": "https://ordinals.com/content/5787f6020ba2a09ad0160f6f427666f9e0556267606df2d663beeed6c53c7078i0"
+    },
+    {
+      "tokenId": "20ee3f8052bc2617fcf8209c7d453af151b588a75351832d40d70e3531fa35a3i0",
+      "title": "DRONEBTC #8",
+      "image": "https://ordinals.com/content/20ee3f8052bc2617fcf8209c7d453af151b588a75351832d40d70e3531fa35a3i0",
+      "thumbnail": "https://ordinals.com/content/20ee3f8052bc2617fcf8209c7d453af151b588a75351832d40d70e3531fa35a3i0",
+      "animationUrl": "https://ordinals.com/content/20ee3f8052bc2617fcf8209c7d453af151b588a75351832d40d70e3531fa35a3i0"
+    },
+    {
+      "tokenId": "2c0d2b0e564e32e4540b739e48e5a8027c36afc40c1b6a349bc0340f85f4d480i0",
+      "title": "DRONEBTC #9",
+      "image": "https://ordinals.com/content/2c0d2b0e564e32e4540b739e48e5a8027c36afc40c1b6a349bc0340f85f4d480i0",
+      "thumbnail": "https://ordinals.com/content/2c0d2b0e564e32e4540b739e48e5a8027c36afc40c1b6a349bc0340f85f4d480i0",
+      "animationUrl": "https://ordinals.com/content/2c0d2b0e564e32e4540b739e48e5a8027c36afc40c1b6a349bc0340f85f4d480i0"
+    },
+    {
+      "tokenId": "48486e7da17f712009b7b9cf6cd00483b29f05986ed65257fe217d75dc912e88i0",
+      "title": "DRONEBTC #10",
+      "image": "https://ordinals.com/content/48486e7da17f712009b7b9cf6cd00483b29f05986ed65257fe217d75dc912e88i0",
+      "thumbnail": "https://ordinals.com/content/48486e7da17f712009b7b9cf6cd00483b29f05986ed65257fe217d75dc912e88i0",
+      "animationUrl": "https://ordinals.com/content/48486e7da17f712009b7b9cf6cd00483b29f05986ed65257fe217d75dc912e88i0"
     }
   ],
-  "supply": 5,
-  "uniquePieces": 5,
+  "supply": 10,
+  "uniquePieces": 10,
   "heroImage": "https://ordinals.com/content/0610813e3becd78bef54818f47fc7d1200080bcc62249d1e911732f4cf5f3463i0",
   "membersFile": "members/dronebysolemn.json"
 }

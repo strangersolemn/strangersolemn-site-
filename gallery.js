@@ -11,13 +11,15 @@ const HALL = !id;
 const hall = () => ({ id: '', title: 'All the work', chain: '', pieces: (window.WORKS || []).filter((w) => w.chain !== 'tezos')
   .map((w) => [w.id, w.title, `art/covers/${w.id}.jpg`, '', NO_CLIP.includes(w.id) ? '' : `art/loops/${w.id}.mp4`, 'still', '', '', [CHAINS[w.chain], w.year].join(' · ')]) });
 const C = HALL ? hall() : await (await fetch(`data/${encodeURIComponent(id)}.json`)).json();
+// the hall keeps going after the covers: a few pieces from every collection (scripts/build-hall.mjs)
+if (HALL) C.pieces.push(...await fetch('data/hall.json?v=28').then((r) => r.json()).catch(() => []));
 document.title = `${C.title} — Walk in — Solemn`;
 $('roomName').textContent = C.title;
 $('leave').href = HALL ? './' : `work.html?c=${encodeURIComponent(C.id)}`;
 
 // our own files first, so the rooms fill fast; then anything else that has a picture
 const mine = (p) => p[4] || (p[2] && !/^https?:/.test(p[2]));
-const P = C.pieces.filter(canHang).sort((a, b) => !!mine(b) - !!mine(a)).slice(0, MAX);
+const P = HALL ? C.pieces.filter(canHang) : C.pieces.filter(canHang).sort((a, b) => !!mine(b) - !!mine(a)).slice(0, MAX);
 await document.fonts.load('600 40px "Schibsted Grotesk"').catch(() => {});
 if (P.length) build();
 else { $('loading').textContent = 'Nothing to hang here yet.'; $('hint').hidden = true; document.querySelector('.room-ctrl').hidden = true; }
@@ -254,11 +256,11 @@ function build() {
   function panel() {
     const b = $('collect'), p = items[at]?.p; b.onclick = null;
     if (!p) {
-      $('pCount').textContent = HALL ? `${P.length} collections` : C.pieces.length > P.length ? `${P.length} of ${num(C.pieces.length)} pieces hung` : C.editions ? supplyText(C) : `${P.length} ${P.length === 1 ? 'piece' : 'pieces'}`;
+      $('pCount').textContent = HALL ? `${P.length} pieces` : C.pieces.length > P.length ? `${P.length} of ${num(C.pieces.length)} pieces hung` : C.editions ? supplyText(C) : `${P.length} ${P.length === 1 ? 'piece' : 'pieces'}`;
       $('pTitle').textContent = C.title; b.textContent = HALL ? 'See the list' : 'Collect'; b.href = HALL ? './' : `work.html?c=${encodeURIComponent(C.id)}#buy`; b.removeAttribute('target'); return;
     }
     $('pCount').textContent = p[8] || `${at + 1} of ${P.length}`; $('pTitle').textContent = p[1] || `#${p[0]}`;
-    if (HALL) { b.textContent = 'Go in'; b.href = `gallery.html?c=${encodeURIComponent(p[0])}`; b.removeAttribute('target'); return; }
+    if (HALL) { b.textContent = 'Go in'; b.href = `gallery.html?c=${encodeURIComponent(p[9] || p[0])}`; b.removeAttribute('target'); return; }
     const l = prices.get(`${(p[7] || C.contract || '').toLowerCase()}/${p[0]}`);
     b.textContent = l ? `Buy · ${price(l.price, l.unit)}${l.buy ? '' : ' ↗'}` : 'Collect';
     b.href = l ? l.url : p[0] ? pieceUrl(C.chain, p[7] || C.contract, p[0]) : `work.html?c=${encodeURIComponent(C.id)}#buy`; b.target = '_blank';

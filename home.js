@@ -6,8 +6,8 @@
 
   // links that aren't a collection page on this site, shown in their chain's group
   const EXTRA = [
-    { chain: 'ordinals', title: 'Trollbox', sub: 'Live on Bitcoin', url: 'https://trollbox.strangersolemn.art/', mini: 'trollbox', first: true },
-    { chain: 'ordinals', title: 'Strange TV', sub: 'The channel, live on Bitcoin', url: 'https://strangetv.strangersolemn.art/', mini: 'strange-tv', first: true },
+    { chain: 'ordinals', title: 'Trollbox', sub: 'Live on Bitcoin', url: 'https://trollbox.strangersolemn.art/', mini: 'trollbox', first: true, year: 2026 },
+    { chain: 'ordinals', title: 'Strange TV', sub: 'The channel, live on Bitcoin', url: 'https://strangetv.strangersolemn.art/', mini: 'strange-tv', first: true, year: 2026 },
     { chain: 'ethereum', title: 'SuperRare', sub: '1/1s & editions', url: 'https://superrare.com/strangersolemn', mini: 'one-of-one-originals', first: true },
   ];
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
@@ -37,7 +37,7 @@
     box.innerHTML = '';
     const groups = view === 'chain'
       ? ORDER.filter((c) => SHOWN.some((w) => w.chain === c)).map((c) => [CHAINS[c], SHOWN.filter((w) => w.chain === c), EXTRA.filter((e) => e.chain === c)])
-      : [...new Set(SHOWN.map((w) => w.year))].sort((a, b) => b - a).map((y) => [String(y), SHOWN.filter((w) => w.year === y), []]);
+      : [...new Set(SHOWN.map((w) => w.year))].sort((a, b) => b - a).map((y) => [String(y), SHOWN.filter((w) => w.year === y), EXTRA.filter((e) => e.year === y)]);
     for (const [name, works, extra] of groups) {
       const sec = document.createElement('section');
       sec.className = 'tree-sec';
