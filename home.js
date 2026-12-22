@@ -10,7 +10,8 @@
     { chain: 'ordinals', title: 'Strange TV', sub: 'The channel, live on Bitcoin', url: 'https://strangetv.strangersolemn.art/', mini: 'strange-tv', first: true, year: 2026 },
     { chain: 'collab', title: 'TRUE ALPHA', sub: 'With Sasha Cujo · Bitcoin', url: 'https://gamma.io/ordinals/collections/true-alpha/items', mini: 'true-alpha' },
     { chain: 'collab', title: 'Manipulation', sub: 'With Chris Waugh · Tezos', url: 'https://objkt.com/tokens/KT1XX5xnz3u9wjmqne9c9qwrrT1g2mdtnCfy/17', mini: 'manipulation' },
-    { chain: 'collab', title: 'Counterfeit Cards', sub: 'With Counterfeit Culture · Bitcoin', url: 'https://gamma.io/ordinals/collections/counterfeit-cards/items', mini: 'counterfeit-cards' },
+    { chain: 'collab', title: 'Plug In', sub: 'Counterfeit Cards, with Counterfeit Culture · Bitcoin', url: 'https://gamma.io/ordinals/collections/counterfeit-cards/items?a.Artist=Solemn', mini: 'plug-in' },
+    // one more objkt collab to come (Solemn is finding the link)
     { chain: 'ethereum', title: 'SuperRare', sub: '1/1s & editions', url: 'https://superrare.com/strangersolemn', mini: 'one-of-one-originals', first: true },
   ];
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
