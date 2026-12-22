@@ -12,7 +12,7 @@ const hall = () => ({ id: '', title: 'All the work', chain: '', pieces: (window.
   .map((w) => [w.id, w.title, `art/covers/${w.id}.jpg`, '', NO_CLIP.includes(w.id) ? '' : `art/loops/${w.id}.mp4`, 'still', '', '', [CHAINS[w.chain], w.year].join(' · ')]) });
 const C = HALL ? hall() : await (await fetch(`data/${encodeURIComponent(id)}.json`)).json();
 // the hall keeps going after the covers: a few pieces from every collection (scripts/build-hall.mjs)
-if (HALL) C.pieces.push(...await fetch('data/hall.json?v=34').then((r) => r.json()).catch(() => []));
+if (HALL) C.pieces.push(...await fetch('data/hall.json?v=35').then((r) => r.json()).catch(() => []));
 document.title = `${C.title} — Walk in — Solemn`;
 $('roomName').textContent = C.title;
 $('leave').href = HALL ? './' : `work.html?c=${encodeURIComponent(C.id)}`;
