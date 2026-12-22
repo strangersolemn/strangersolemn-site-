@@ -5,8 +5,10 @@
   const id = new URLSearchParams(location.search).get('c') || 'everyday-strange';
   const W = window.WORKS || [];
   let C;
+  if (UNRELEASED.includes(id)) { $('page').innerHTML = '<p class="back">That collection isn\'t here. <a href="./">See all work</a>.</p>'; return; }
   try { C = await (await fetch(`data/${encodeURIComponent(id)}.json`)).json(); }
   catch { $('page').innerHTML = '<p class="back">That collection isn\'t here. <a href="./">See all work</a>.</p>'; return; }
+  if (C) C.pieces = C.pieces.filter((p) => !hiddenPiece(p));
 
   const PAGE = 24;
   const chain = CHAINS[C.chain] || C.chain;

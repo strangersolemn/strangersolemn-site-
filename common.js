@@ -1,6 +1,14 @@
 // Shared by every page. Media paths in the data are relative to the main site root.
 const SITE_ROOT = '';
 const CHAINS = { ethereum: 'Ethereum', ordinals: 'Bitcoin', tezos: 'Tezos', solana: 'Solana' };
+// Solemn, 22 Dec 2026: unreleased collections stay off the site (their files stay in data/)
+const UNRELEASED = ['deliverance', 'doom', 'dronebtc'];
+if (window.WORKS) window.WORKS = window.WORKS.filter((w) => !UNRELEASED.includes(w.id));
+// Solemn, 22 Dec 2026: test mints stay off the site (contract:token)
+const HIDDEN_PIECES = ['0x51b804f7bb2ce7d742225003cac001721de76a2c:3', '0x51b804f7bb2ce7d742225003cac001721de76a2c:4', '0x51b804f7bb2ce7d742225003cac001721de76a2c:5'];
+const hiddenPiece = (p) => HIDDEN_PIECES.includes(`${String(p[7] || '').toLowerCase()}:${p[0]}`);
+// collabs: shown once, in the Collabs group, not in their chain's list
+const COLLABS = ['fiat-mafia', 'glitch-pack', 'ordinal-party'];
 
 // Bitcoin pieces are live code and some take minutes to start, so nothing on the site ever loads one:
 // a still cut from our own recording, or ord.net's snapshot when we have no recording.

@@ -20,8 +20,7 @@
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
   const SHOWN = W.filter((w) => w.chain !== 'tezos');
   const ORDER = ['ordinals', 'ethereum', 'solana'];
-  // Solemn, 20 Dec 2026: collabs get their own group at the bottom of the chain view
-  const COLLABS = ['fiat-mafia'];
+  const WITH = { 'ordinal-party': 'Counterfeit Culture' };
 
   $('stats').textContent = `Manchester · since 2021 · ${num(T.collectors)} collectors`;
 
@@ -32,7 +31,7 @@
     a.href = external ? w.url : `work.html?c=${encodeURIComponent(w.id)}`;
     if (external) { a.target = '_blank'; a.rel = 'noopener'; }
     const sub = external ? w.sub
-      : [w.year, w.supply ? supplyText(w) : '', w.family ? `+${w.family} side collections` : ''].filter(Boolean).join(' · ');
+      : [COLLABS.includes(w.id) ? (WITH[w.id] ? `With ${WITH[w.id]} · ${CHAINS[w.chain]}` : CHAINS[w.chain]) : '', w.year, w.supply ? supplyText(w) : '', w.family ? `+${w.family} side collections` : ''].filter(Boolean).join(' · ');
     a.innerHTML = `<span class="thumb"></span><span><b>${esc(w.title)}</b><span class="label" data-sub="${esc(w.id || '')}">${esc(sub)}</span></span><span class="go" aria-hidden="true">${external ? '↗' : '→'}</span>`;
     const t = a.querySelector('.thumb'), mini = external ? w.mini : w.id;
     if (!mini) t.classList.add('empty-thumb');

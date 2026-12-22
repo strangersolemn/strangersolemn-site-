@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 const $ = (id) => document.getElementById(id);
-const id = new URLSearchParams(location.search).get('c');
+const id = UNRELEASED.includes(new URLSearchParams(location.search).get('c')) ? null : new URLSearchParams(location.search).get('c');
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DARK = document.documentElement.dataset.theme === 'dark';
 const MAX = 40;   // pieces hung at once
@@ -11,8 +11,9 @@ const HALL = !id;
 const hall = () => ({ id: '', title: 'All the work', chain: '', pieces: (window.WORKS || []).filter((w) => w.chain !== 'tezos')
   .map((w) => [w.id, w.title, `art/covers/${w.id}.jpg`, '', NO_CLIP.includes(w.id) ? '' : `art/loops/${w.id}.mp4`, 'still', '', '', [CHAINS[w.chain], w.year].join(' · ')]) });
 const C = HALL ? hall() : await (await fetch(`data/${encodeURIComponent(id)}.json`)).json();
+C.pieces = C.pieces.filter((p) => !hiddenPiece(p));
 // the hall keeps going after the covers: a few pieces from every collection (scripts/build-hall.mjs)
-if (HALL) C.pieces.push(...await fetch('data/hall.json?v=35').then((r) => r.json()).catch(() => []));
+if (HALL) C.pieces.push(...(await fetch('data/hall.json?v=36').then((r) => r.json()).catch(() => [])).filter((p) => !UNRELEASED.includes(p[9])));
 document.title = `${C.title} — Walk in — Solemn`;
 $('roomName').textContent = C.title;
 $('leave').href = HALL ? './' : `work.html?c=${encodeURIComponent(C.id)}`;

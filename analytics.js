@@ -2,15 +2,17 @@
 (async () => {
   const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search);
   let D; try { D = await (await fetch('data/holders.json?v=25')).json(); } catch { $('counted').textContent = 'The numbers could not be loaded. Try again in a minute.'; return; }
-  const H = D.holders.map(([a, ch, n, cols, name]) => ({ a, ch, n, cols, name: isMine(a) ? 'Solemn’s wallet' : name || '', mine: isMine(a) }));
-  const C = H.filter((h) => !h.mine);   // everybody but me
+  // unreleased collections (common.js) come off the holders too
+  const gone = (c) => UNRELEASED.includes(D.cols[c[0]][0]);
+  const H = D.holders.map(([a, ch, n, cols, name]) => ({ a, ch, n: n - cols.filter(gone).reduce((s, c) => s + c[1], 0), cols: cols.filter((c) => !gone(c)), name: isMine(a) ? 'Solemn’s wallet' : name || '', mine: isMine(a) }));
+  const C = H.filter((h) => !h.mine && h.cols.length);   // everybody but me
   const LINK = [(a) => `https://ord.net/address/${a}`, (a) => `https://opensea.io/${a}`, (a) => `https://objkt.com/users/${a}`];
   const chain = (i) => CHAINS[D.chains[i]], who = (h) => h.name || short(h.a), plural = (n, w) => `${num(n)} ${w}${n === 1 ? '' : 's'}`;
 
-  // every piece minted, editions included, without Fiat Mafia's 2,693 (marketplace totals, 9 Oct 2026; Solemn 18 Dec 2026: Fiat Mafia and collabs don't count as his. Bitcoin adds Trollbox 2,222 (sold out 19 Oct 2026) and the Strange TV airdrop 300, both after the count)
-  const MADE = [['Bitcoin', 9997], ['Ethereum', 4844], ['Tezos', 2032], ['Solana', 1]], made = MADE.reduce((s, m) => s + m[1], 0);
+  // every piece minted, editions included, without Fiat Mafia's 2,693 (marketplace totals, 9 Oct 2026; Solemn 18 Dec 2026: Fiat Mafia and collabs don't count as his. Bitcoin adds Trollbox 2,222 (sold out 19 Oct 2026) and the Strange TV airdrop 300, both after the count). 22 Dec 2026: collabs GL1TCH PACK 1,028 and Ordinal Party 4 out, unreleased DRONEBTC 5, Deliverance 19, DOOM 105 out
+  const MADE = [['Bitcoin', 8836], ['Ethereum', 4844], ['Tezos', 2032], ['Solana', 1]], made = MADE.reduce((s, m) => s + m[1], 0);
   const pieces = C.reduce((s, h) => s + h.n, 0), several = C.filter((h) => h.cols.length > 1).length;
-  $('totals').innerHTML = [['One-off artworks', 'About 950'], ['Collection pieces', 'About 3,600'], ['Everything minted', `About ${num(Math.round(made / 1000) * 1000)}`], ['Collectors', num(C.length)], ['Pieces they hold', num(pieces)], ['Hold more than one collection', num(several)]]
+  $('totals').innerHTML = [['One-off artworks', 'About 700'], ['Collection pieces', 'About 3,600'], ['Everything minted', `About ${num(Math.round(made / 1000) * 1000)}`], ['Collectors', num(C.length)], ['Pieces they hold', num(pieces)], ['Hold more than one collection', num(several)]]
     .map(([k, v]) => `<div><span class="label">${k}</span><b>${v}</b></div>`).join('');
   $('counted').textContent = `Counted ${new Date(D.counted).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. One person with three wallets counts as three. My own wallets aren’t counted. One-off artworks are single pieces. Collection pieces come from Trollbox, FRONTRUN, StrangersNFT, Strangers Pets, Block Party and The Ord Lot. Everything minted counts every edition too. Fiat Mafia and collabs aren’t counted.`;
 
