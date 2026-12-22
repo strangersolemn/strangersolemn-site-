@@ -89,7 +89,7 @@ function tones(list) { [...list].filter((s) => !s.hidden).forEach((s, i) => { if
 })();
 
 // collections with no recording yet (a still only), and what can hang in the 3D rooms
-const NO_CLIP = ['pepe-parrots', 'ordinal-party', 'glitch-pack', 'strange-occurances', 'strangers-pets'];
+const NO_CLIP = ['true-alpha', 'manipulation', 'counterfeit-cards', 'pepe-parrots', 'ordinal-party', 'glitch-pack', 'strange-occurances', 'strangers-pets'];
 // "4,066 editions" when an artwork has many copies, otherwise "100 pieces"
 const supplyText = (w) => `${num(w.supply)} ${w.editions ? 'editions' : w.supply === 1 ? 'piece' : 'pieces'}`;
 const canHang = (p) => !!(p[4] || (p[2] && (!/html/.test(p[5]) || !/^https?:/.test(p[2]))));

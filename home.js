@@ -8,6 +8,9 @@
   const EXTRA = [
     { chain: 'ordinals', title: 'Trollbox', sub: 'Live on Bitcoin', url: 'https://trollbox.strangersolemn.art/', mini: 'trollbox', first: true, year: 2026 },
     { chain: 'ordinals', title: 'Strange TV', sub: 'The channel, live on Bitcoin', url: 'https://strangetv.strangersolemn.art/', mini: 'strange-tv', first: true, year: 2026 },
+    { chain: 'collab', title: 'TRUE ALPHA', sub: 'With Sasha Cujo · Bitcoin', url: 'https://gamma.io/ordinals/collections/true-alpha/items', mini: 'true-alpha' },
+    { chain: 'collab', title: 'Manipulation', sub: 'With Chris Waugh · Tezos', url: 'https://objkt.com/tokens/KT1XX5xnz3u9wjmqne9c9qwrrT1g2mdtnCfy/17', mini: 'manipulation' },
+    { chain: 'collab', title: 'Counterfeit Cards', sub: 'With Counterfeit Culture · Bitcoin', url: 'https://gamma.io/ordinals/collections/counterfeit-cards/items', mini: 'counterfeit-cards' },
     { chain: 'ethereum', title: 'SuperRare', sub: '1/1s & editions', url: 'https://superrare.com/strangersolemn', mini: 'one-of-one-originals', first: true },
   ];
   // Solemn's call (Nov 2026): Tezos is out of the site's front door. Its pages stay reachable as a record.
@@ -39,7 +42,7 @@
     box.innerHTML = '';
     const groups = view === 'chain'
       ? ORDER.filter((c) => SHOWN.some((w) => w.chain === c)).map((c) => [CHAINS[c], SHOWN.filter((w) => w.chain === c && !COLLABS.includes(w.id)), EXTRA.filter((e) => e.chain === c)])
-        .concat([['Collabs', SHOWN.filter((w) => COLLABS.includes(w.id)), []]])
+        .concat([['Collabs', SHOWN.filter((w) => COLLABS.includes(w.id)), EXTRA.filter((e) => e.chain === 'collab')]])
       : [...new Set(SHOWN.map((w) => w.year).concat(EXTRA.map((e) => e.year).filter(Boolean)))].sort((a, b) => b - a).map((y) => [String(y), SHOWN.filter((w) => w.year === y), EXTRA.filter((e) => e.year === y)]);
     for (const [name, works, extra] of groups) {
       const sec = document.createElement('section');
